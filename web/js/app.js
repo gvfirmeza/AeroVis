@@ -6,6 +6,12 @@
     init() {
       const S = AV.Settings;
       S.load();
+      // protetor de tela do Android: só o visual, sem abertura, sem mexer nas configurações salvas
+      if (/[?&]dream=1/.test(location.search)) {
+        Object.assign(S.values, { skin: 'tela', boot: false });
+        S.save = () => {};
+        document.body.classList.add('dream');
+      }
       AV.NowPlaying.init();
 
       this.canvas = document.createElement('canvas');

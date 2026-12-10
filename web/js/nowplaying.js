@@ -49,6 +49,12 @@
     trackKey: '',
 
     init() {
+      // dentro do app da TV: sem faixas de demonstração, espera os dados do Spotify
+      if (window.AeroVisAndroid) {
+        this.source = 'android';
+        this.state.playing = false;
+        return;
+      }
       this._loadDemo(0);
       this.state.playing = true;
     },

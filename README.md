@@ -37,10 +37,35 @@ web/            o app (HTML/CSS/JS puro, sem build). É isso que vai dentro do A
   js/skins.js     as 2 skins (Tela Cheia e Luna)
   js/wallpaper.js papel de parede da Luna (colina e céu pintados no canvas)
 tools/          página pra testar os visuais isolados
+android/        app da TV: WebView + leitura do Spotify + protetor de tela
 docs/           pesquisa e plano
 ```
 
-## Ponte com o app Android (próxima fase)
+## Instalar na TV (Google TV / Android TV)
+
+O APK é o app `android/` (Kotlin + WebView) com a pasta `web/` dentro. Instalação pelo PC, com ADB:
+
+1. Na TV: **Configurações → Sistema → Sobre → Build do SO** (aperta OK 7 vezes) pra liberar as Opções do desenvolvedor, e lá liga a **Depuração USB**.
+2. No PC (mesma rede da TV): `adb connect IP-DA-TV` e aceita o aviso que aparece na TV.
+3. `adb install -r AeroVis.apk`
+4. Pra mostrar a música do Spotify, libera uma vez o acesso à sessão de mídia:
+   `adb shell cmd notification allow_listener com.aerovis.tv/com.aerovis.tv.MediaListener`
+   Sem isso o app funciona, só não mostra o nome da música (os botões de play/próxima funcionam mesmo assim).
+5. *(Opcional)* virar o protetor de tela. Antes, anota o atual com `adb shell settings get secure screensaver_components`, depois:
+   `adb shell settings put secure screensaver_components com.aerovis.tv/.AeroDream`
+   Pra voltar, roda o mesmo `put` com o valor que você anotou.
+
+No controle: setas navegam, OK seleciona, **Voltar** fecha o menu e sai do app, botão **Menu** abre o menu, e os botões de mídia vão direto pro Spotify.
+
+Problemas no app dá pra ver no PC em `chrome://inspect` (Chrome), com a TV conectada no ADB.
+
+O APK é assinado com chave de depuração: se um dia o `adb install -r` reclamar de assinatura, roda `adb uninstall com.aerovis.tv` e instala de novo (as configurações do app se perdem).
+
+### Compilar o APK
+
+Precisa de JDK 17+ e do Android SDK (platform 35). Em `android/`: cria `local.properties` com `sdk.dir=CAMINHO-DO-SDK` e roda `./gradlew assembleDebug`. Sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Ponte com o app Android
 
 A página já expõe:
 - `window.AeroVis.setNowPlaying({title, artist, album, art, playing, position, duration})`: o app chama com os dados do Spotify
