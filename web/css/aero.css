@@ -277,33 +277,6 @@ body.awake .fade-ui, body.controls .fade-ui { opacity: 1; pointer-events: auto; 
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.45), rgba(200, 235, 255, 0.12) 55%, rgba(200, 235, 255, 0) 100%);
 }
-/* bolhas de vidro subindo devagar */
-.bubble {
-  position: absolute;
-  bottom: -12rem;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.5) 9%, rgba(255, 255, 255, 0) 22%),
-    radial-gradient(circle at 50% 50%, rgba(170, 225, 255, 0.05) 50%, rgba(140, 210, 255, 0.35) 68%, rgba(255, 255, 255, 0.75) 72%, rgba(255, 255, 255, 0) 74%);
-  box-shadow: inset 0 -0.6rem 1.2rem rgba(120, 220, 255, 0.25);
-  animation: bubble-up linear infinite;
-  will-change: transform;
-}
-.bubble.b1 { left: 4%; width: 7rem; height: 7rem; animation-duration: 46s; animation-delay: -8s; }
-.bubble.b2 { left: 14%; width: 3.6rem; height: 3.6rem; animation-duration: 38s; animation-delay: -26s; }
-.bubble.b3 { left: 30%; width: 5rem; height: 5rem; animation-duration: 55s; animation-delay: -40s; }
-.bubble.b4 { left: 62%; width: 2.6rem; height: 2.6rem; animation-duration: 34s; animation-delay: -5s; }
-.bubble.b5 { left: 78%; width: 8.5rem; height: 8.5rem; animation-duration: 60s; animation-delay: -20s; }
-.bubble.b6 { left: 90%; width: 4rem; height: 4rem; animation-duration: 42s; animation-delay: -33s; }
-.bubble.b7 { left: 48%; width: 3rem; height: 3rem; animation-duration: 50s; animation-delay: -12s; }
-@keyframes bubble-up {
-  0% { transform: translate(0, 0); opacity: 0; }
-  8% { opacity: 1; }
-  50% { transform: translate(2.5rem, -60vh); }
-  92% { opacity: 1; }
-  100% { transform: translate(-1.5rem, calc(-100vh - 14rem)); opacity: 0; }
-}
-
 .luna-win {
   position: absolute;
   left: 50%;

@@ -61,10 +61,10 @@
     {
       id: 'luna',
       name: 'Luna',
-      desc: 'Janela azul da era XP sobre a colina verde, com bolhas de vidro subindo no fundo.',
+      desc: 'Janela azul da era XP sobre a colina verde e o céu azul.',
       html: `
 <div class="skin skin-luna">
-  <div class="desk-hill"><i class="glare"></i><i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i><i class="bubble b4"></i><i class="bubble b5"></i><i class="bubble b6"></i><i class="bubble b7"></i></div>
+  <div class="desk-hill"><i class="glare"></i></div>
   <div class="luna-win">
     <div class="luna-title">
       ${LOGO}<span class="luna-ttext">AeroVis</span>
