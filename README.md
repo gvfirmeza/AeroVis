@@ -4,6 +4,8 @@
 
 It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV it shows the song playing on Spotify and lets you control playback with the remote.
 
+**▶ [Try it in your browser](https://gvfirmeza.github.io/tvmusicvisualizer/)**
+
 ![Luna skin](docs/img/luna.jpg)
 
 ![Some of the visualizations](docs/img/visuals.jpg)
@@ -35,7 +37,7 @@ It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV 
 
 ## Run it on a PC
 
-Open `web/index.html` in Chrome or Edge. Double-clicking the file works, nothing to install. It needs WebGL2, which every current browser has.
+Open **[gvfirmeza.github.io/tvmusicvisualizer](https://gvfirmeza.github.io/tvmusicvisualizer/)**, or download the repo and open `web/index.html` in Chrome or Edge (double-clicking the file works, nothing to install). It needs WebGL2, which every current browser has. Press `F` for full screen.
 
 | Key | What it does |
 |---|---|
