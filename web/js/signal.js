@@ -1,6 +1,6 @@
 /*
- * Sinal sintético: gera ondas que mudam devagar, sem batida. Não escuta nada:
- * só dá vida às formas, num ritmo de "onda" e não de "tu-tu-tu".
+ * Synthetic signal: slowly changing waves, no beat. It doesn't listen to anything,
+ * it just brings the shapes to life with a wave-like rhythm instead of a thumping one.
  */
 (function (AV) {
   'use strict';
@@ -10,7 +10,7 @@
     return s - Math.floor(s);
   }
 
-  // value noise 1D suave, 0..1
+  // smooth 1D value noise, 0..1
   function vnoise(x) {
     const i = Math.floor(x);
     const f = x - i;
@@ -40,13 +40,13 @@
       this.dt = dt;
       const t = this.t + this.seed;
 
-      // "respiração" lenta no lugar da batida
+      // slow "breathing" instead of a beat
       const swell = vnoise(t * 0.16);
       this.beat = swell;
       const energy = (0.55 + 0.45 * vnoise(t * 0.045 + 7.3)) * intensity;
       this.energy = energy;
 
-      // osciladores com frequência e força passeando devagar
+      // oscillators whose frequency and strength drift slowly
       const f = [
         1.2 + 1.3 * vnoise(t * 0.05 + 1),
         2.5 + 2.5 * vnoise(t * 0.04 + 2),
@@ -68,12 +68,12 @@
         const x = i / n;
         let v = 0;
         for (let k = 0; k < 4; k++) v += a[k] * Math.sin(6.2832 * f[k] * x + this.ph[k]);
-        // textura fina que escorre devagar (nada aleatório por frame)
+        // fine texture that drifts slowly (nothing random per frame)
         v += 0.12 * (vnoise(x * 14 + t * 0.6) - 0.5);
         w[i] = Math.tanh(v * energy * 1.3);
       }
 
-      // espectro: montanhas suaves que mudam devagar
+      // spectrum: soft hills that change slowly
       const b = this.bands;
       const s = this.spec;
       let bass = 0, mid = 0, treb = 0;

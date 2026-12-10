@@ -1,6 +1,6 @@
 /*
- * Interface: skins, menu Aero, navegação por setas (pensada pro controle da TV),
- * avisos na tela (nome da música, nome do visual, relógio).
+ * Interface: skins, Aero menu, arrow-key navigation (built for a TV remote),
+ * on-screen notices (track name, visual name, clock).
  */
 (function (AV) {
   'use strict';
@@ -19,15 +19,15 @@
   }
 
   const TABS = [
-    { id: 'visuais', name: 'Visualizações' },
+    { id: 'visuals', name: 'Visualizations' },
     { id: 'skins', name: 'Skins' },
-    { id: 'opcoes', name: 'Opções' },
-    { id: 'sobre', name: 'Sobre' },
+    { id: 'options', name: 'Options' },
+    { id: 'about', name: 'About' },
   ];
 
   const UI = {
     mode: 'view',
-    tab: 'visuais',
+    tab: 'visuals',
     focusEl: null,
     thumbs: {},
     thumbsStarted: false,
@@ -88,13 +88,13 @@
       }
     },
 
-    // ---------- dados na tela ----------
+    // ---------- on-screen data ----------
     refreshNow(s, changed) {
       const set = (k, v) => { for (const el of $$(`[data-bind="${k}"]`)) el.textContent = v; };
-      set('title', s.title || 'Nada tocando');
+      set('title', s.title || 'Nothing playing');
       set('artist', s.artist || '');
       set('marquee', s.artist ? `${s.artist} — ${s.title}` : (s.title || ''));
-      set('status', s.playing ? 'Tocando' : 'Pausado');
+      set('status', s.playing ? 'Playing' : 'Paused');
       for (const el of $$('[data-bind="art"]')) {
         el.style.backgroundImage = s.art ? `url("${s.art}")` : '';
         el.classList.toggle('empty', !s.art);
@@ -138,7 +138,7 @@
       }
       if (toast && AV.Settings.values.visInfo) {
         const v = $('#vis-toast');
-        const pack = p.hybrid ? 'Alquimia' : (AV.PACKS.find((k) => k.id === p.pack) || {}).name || '';
+        const pack = p.hybrid ? 'Alchemy' : (AV.PACKS.find((k) => k.id === p.pack) || {}).name || '';
         v.innerHTML = `<b>${esc(name)}</b><span>${esc(pack)}</span>`;
         v.classList.add('show');
         clearTimeout(this.visToastTimer);
@@ -162,8 +162,8 @@
         const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         if (c.dataset.hm !== hm) {
           c.dataset.hm = hm;
-          const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-          c.innerHTML = `<span class="clk-time">${hm}</span><span class="clk-date">${esc(dia)}</span>`;
+          const day = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+          c.innerHTML = `<span class="clk-time">${hm}</span><span class="clk-date">${esc(day)}</span>`;
         }
         c.hidden = false;
       } else c.hidden = true;
@@ -172,18 +172,18 @@
     onSetting(key) {
       if (key === 'auto') this._refreshShuffle();
       if (key === 'trackInfo') this._refreshTrackToast(AV.NowPlaying.state, true);
-      if (this.mode === 'menu' && this.tab === 'opcoes') {
+      if (this.mode === 'menu' && this.tab === 'options') {
         const row = $(`[data-opt="${key}"] .opt-val b`, this.menu);
         const opt = AV.OPTIONS.find((o) => o.key === key);
         if (row && opt) row.textContent = AV.Settings.labelOf(opt);
       }
-      if (this.mode === 'menu' && this.tab === 'visuais' && key === 'auto') {
+      if (this.mode === 'menu' && this.tab === 'visuals' && key === 'auto') {
         const b = $('[data-opt="auto"] .opt-val b', this.menu);
         if (b) b.textContent = AV.Settings.labelOf(AV.OPTIONS[0]);
       }
     },
 
-    // ---------- acordar / esconder controles ----------
+    // ---------- wake up / hide controls ----------
     wake() {
       document.body.classList.add('awake');
       clearTimeout(this.awakeTimer);
@@ -200,8 +200,8 @@
       m.hidden = true;
       m.innerHTML = `
         <div class="aero-title">${AV.LOGO}<span class="aero-name">AeroVis</span>
-          <span class="aero-hint">Setas navegam · OK seleciona · Voltar fecha</span>
-          <button class="fx aero-close" data-act="close-menu" aria-label="Fechar"><span>✕</span></button>
+          <span class="aero-hint">Arrows move · OK selects · Back closes</span>
+          <button class="fx aero-close" data-act="close-menu" aria-label="Close"><span>✕</span></button>
         </div>
         <div class="aero-tabs">${TABS.map((t) => `<button class="fx aero-tab" data-tab="${t.id}">${t.name}</button>`).join('')}</div>
         <div class="aero-body"><div class="aero-panel"></div></div>`;
@@ -234,19 +234,19 @@
       this.tab = id;
       for (const t of $$('.aero-tab', this.menu)) t.classList.toggle('on', t.dataset.tab === id);
       const P = this.panel;
-      if (id === 'visuais') P.innerHTML = this._panelVisuals();
+      if (id === 'visuals') P.innerHTML = this._panelVisuals();
       else if (id === 'skins') P.innerHTML = this._panelSkins();
-      else if (id === 'opcoes') P.innerHTML = this._panelOptions();
+      else if (id === 'options') P.innerHTML = this._panelOptions();
       else P.innerHTML = this._panelAbout();
       P.scrollTop = 0;
-      if (id === 'visuais') {
+      if (id === 'visuals') {
         this.refreshVis(this.app.director.cur.preset, false);
         this._startThumbs();
       }
       if (focusFirst) {
         const first = $('.on[data-act]', P) || $('.fx', P);
         this._markFocus($(`.aero-tab[data-tab="${id}"]`, this.menu), false);
-        if (first && id !== 'sobre') this._markFocus(first, false);
+        if (first && id !== 'about') this._markFocus(first, false);
       }
     },
 
@@ -286,23 +286,23 @@
 
     _panelAbout() {
       const src = AV.NowPlaying.source === 'demo'
-        ? 'No computador, o "Tocando agora" é uma demonstração com músicas inventadas. Na TV, ele vai mostrar o que estiver tocando no Spotify.'
-        : 'Lendo o que está tocando na TV.';
+        ? 'On a computer, "Now Playing" is a demo with made-up songs. On the TV it shows whatever is playing on Spotify.'
+        : 'Reading what is playing on the TV.';
       return `<div class="about">
-        <div class="about-head">${AV.LOGO}<div><div class="about-name">AeroVis <sup>Y2K</sup></div><div class="about-ver">Versão 0.1 · protótipo pra PC</div></div></div>
-        <p>Visualizações no espírito dos players de música do começo dos anos 2000, feitas pra deixar rodando na TV enquanto a música toca.</p>
+        <div class="about-head">${AV.LOGO}<div><div class="about-name">AeroVis <sup>Y2K</sup></div><div class="about-ver">Version 0.1</div></div></div>
+        <p>Visualizations in the spirit of early-2000s music players, made to keep running on the TV while the music plays.</p>
         <p class="about-src">${esc(src)}</p>
         <table class="keys">
-          <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Visual anterior / próximo</td></tr>
-          <tr><td><kbd>Enter</kbd> ou <kbd>M</kbd></td><td>Abre este menu</td></tr>
-          <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Mostra os controles da skin</td></tr>
-          <tr><td><kbd>Espaço</kbd></td><td>Tocar / pausar</td></tr>
-          <tr><td><kbd>N</kbd> <kbd>P</kbd></td><td>Próxima / faixa anterior</td></tr>
-          <tr><td><kbd>A</kbd></td><td>Liga/desliga Alquimia (troca sozinho)</td></tr>
-          <tr><td><kbd>S</kbd></td><td>Troca de skin</td></tr>
-          <tr><td><kbd>H</kbd></td><td>Esconde tudo (só o visual)</td></tr>
-          <tr><td><kbd>F</kbd></td><td>Tela cheia do navegador</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Voltar / fechar</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next visual</td></tr>
+          <tr><td><kbd>Enter</kbd> or <kbd>M</kbd></td><td>Opens this menu</td></tr>
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Shows the skin controls</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+          <tr><td><kbd>N</kbd> <kbd>P</kbd></td><td>Next / previous track</td></tr>
+          <tr><td><kbd>A</kbd></td><td>Alchemy on/off (switches visuals by itself)</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Switch skin</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Hide everything (visual only)</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Browser full screen</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Back / close</td></tr>
         </table>
       </div>`;
     },
@@ -317,7 +317,7 @@
       });
     },
 
-    // ---------- controles da skin ----------
+    // ---------- skin controls ----------
     enterControls() {
       const start = $('[data-act="play"]', this.skinEl);
       if (!start) return;
@@ -340,7 +340,7 @@
       this.controlsTimer = setTimeout(() => { if (this.mode === 'controls') this.exitControls(); }, 9000);
     },
 
-    // ---------- foco e navegação espacial ----------
+    // ---------- focus and spatial navigation ----------
     _scope() {
       if (this.mode === 'menu') return this.menu;
       return this.skinEl;
@@ -396,9 +396,9 @@
       if (best && this.mode === 'menu') {
         const inPanel = (el) => this.panel.contains(el);
         const isTab = (el) => el.classList.contains('aero-tab');
-        // subindo do conteúdo pras abas: cai na aba atual, sem trocar de aba
+        // going up from the content to the tabs: land on the current tab, don't switch
         if (isTab(best) && inPanel(cur)) best = $('.aero-tab.on', this.menu) || best;
-        // descendo das abas pro conteúdo: cai no item selecionado (ou no primeiro)
+        // going down from the tabs to the content: land on the selected item (or the first one)
         else if (inPanel(best) && !inPanel(cur)) best = $('.on[data-act]', this.panel) || $('.fx', this.panel) || best;
       }
       if (best) this._markFocus(best);
@@ -459,7 +459,7 @@
         if (back && document.body.classList.contains('clean')) { this.app.action('clean'); return true; }
       }
 
-      // atalhos que valem fora do menu
+      // shortcuts that work outside the menu
       switch (k) {
         case ' ': case 'MediaPlayPause': case 'k': this.app.action('play'); return true;
         case 'MediaTrackNext': case 'n': case 'N': this.app.action('next'); return true;
@@ -474,7 +474,7 @@
     },
   };
 
-  /* Miniaturas dos visuais, renderizadas num canvas escondido. */
+  /* Visual thumbnails, rendered on a hidden canvas. */
   const Thumbs = {
     generate(cb) {
       let eng;

@@ -5,7 +5,7 @@
 <script src="../web/js/signal.js"></script><script src="../web/js/engine.js"></script>
 <script src="../web/js/presets.js"></script><script src="../web/js/director.js"></script>
 <script>
-// Página de teste: renderiza um preset por N segundos simulados (?p=id&s=segundos)
+// Test page: renders one preset for N simulated seconds (?p=id&s=seconds)
 const q = new URLSearchParams(location.search);
 const eng = new AV.Engine(document.getElementById('c'), { preserve: true });
 eng.setResolution(+(q.get('rw') || 480), +(q.get('rh') || 270));

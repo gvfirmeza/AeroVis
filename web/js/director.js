@@ -1,6 +1,6 @@
 /*
- * Diretor: escolhe o preset atual, faz a transição (morph) entre presets e
- * cuida do modo Alquimia (troca sozinho, às vezes misturando dois presets).
+ * Director: picks the current preset, morphs between presets and runs
+ * Alchemy mode (switches by itself, sometimes blending two presets).
  */
 (function (AV) {
   'use strict';
@@ -58,14 +58,14 @@
       const pool = this.list.filter((p) => !this.cur || p.id !== this.cur.preset.id);
       const a = pool[Math.floor(Math.random() * pool.length)];
       if (Math.random() < 0.35) {
-        // mistura: movimento de um, formas de outro
+        // blend: motion from one, shapes from another
         const others = this.list.filter((p) => p !== a);
         const b = others[Math.floor(Math.random() * others.length)];
         if (b) {
           this.set({
             id: 'alq-' + a.id + '-' + b.id,
             name: a.name + ' × ' + b.name,
-            pack: 'alquimia',
+            pack: 'alchemy',
             hybrid: true,
             warp: b.warp,
             layers: a.layers,
@@ -93,7 +93,7 @@
       return smooth(this.mixT);
     }
 
-    /* warp do frame, misturado e ajustado pro passo de tempo k (= dt*60) */
+    /* this frame's warp, blended and scaled for the time step k (= dt*60) */
     warp(t, sig, k) {
       const m = this.mix;
       const A = this.prev ? this.prev.warp : null;
@@ -143,8 +143,8 @@
       };
     }
 
-    /* paleta do instante t, misturando a do preset anterior durante a transição.
-       Retorna quanto a paleta deve tingir a imagem (0 = cores originais). */
+    /* palette at time t, blended with the previous preset's during a transition.
+       Returns how much the palette should tint the image (0 = original colors). */
     palette(t) {
       const m = this.mix;
       const A = this.prev ? this.prev.preset.pal : null;

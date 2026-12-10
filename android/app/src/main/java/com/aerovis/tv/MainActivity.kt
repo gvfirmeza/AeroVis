@@ -46,17 +46,17 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         when (e.keyCode) {
-            // Voltar: a página fecha o menu/controles; se não tinha nada aberto, sai do app
+            // Back: the page closes the menu/controls; if nothing was open, exit the app
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
                 if (e.action == KeyEvent.ACTION_UP) vis.back { used -> if (!used) finish() }
                 return true
             }
-            // botão Menu do controle abre o menu da página
+            // the remote's Menu button opens the page menu
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> {
                 if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) vis.key("m")
                 return true
             }
-            // teclas de mídia do controle vão direto pro Spotify
+            // the remote's media keys go straight to Spotify
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE,
             KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_STOP,
             KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_REWIND -> {

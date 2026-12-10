@@ -1,4 +1,4 @@
-/* Liga tudo: engine, sinal sintético, diretor, interface e o loop de animação. */
+/* Wires everything together: engine, synthetic signal, director, interface and the animation loop. */
 (function (AV) {
   'use strict';
 
@@ -6,9 +6,9 @@
     init() {
       const S = AV.Settings;
       S.load();
-      // protetor de tela do Android: só o visual, sem abertura, sem mexer nas configurações salvas
+      // Android screensaver: just the visual, no splash, saved settings left untouched
       if (/[?&]dream=1/.test(location.search)) {
-        Object.assign(S.values, { skin: 'tela', boot: false });
+        Object.assign(S.values, { skin: 'full', boot: false });
         S.save = () => {};
         document.body.classList.add('dream');
       }
@@ -109,7 +109,7 @@
           try {
             const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
             if (r && r.catch) r.catch(() => {});
-          } catch (e) { /* bloqueado */ }
+          } catch (e) { /* blocked */ }
           break;
         default: break;
       }
@@ -156,10 +156,10 @@
     },
   };
 
-  // API pro app Android (WebView) conversar com a página
+  // API for the Android app (WebView) to talk to the page
   window.AeroVis = {
     setNowPlaying(d) {
-      try { AV.NowPlaying.setExternal(typeof d === 'string' ? JSON.parse(d) : d); } catch (e) { /* ignora */ }
+      try { AV.NowPlaying.setExternal(typeof d === 'string' ? JSON.parse(d) : d); } catch (e) { /* ignore */ }
     },
     back() {
       const consumed = AV.UI.onKey({ key: 'Escape' });

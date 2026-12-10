@@ -1,17 +1,17 @@
 /*
- * Papel de parede da skin Luna: colina verde e céu azul no clima do XP,
- * pintado aqui mesmo no canvas (a foto original é da Microsoft, então não vem junto).
- * Pra usar uma imagem sua, salve como web/img/papel-de-parede.jpg.
+ * Wallpaper for the Luna skin: green hill and blue sky in the XP mood,
+ * painted right here on a canvas (the original photo belongs to Microsoft, so it isn't included).
+ * To use your own picture, save it as web/img/wallpaper.jpg.
  */
 (function (AV) {
   'use strict';
 
   const W = 1600, H = 900;
-  const CUSTOM = 'img/papel-de-parede.jpg';
+  const CUSTOM = 'img/wallpaper.jpg';
   let cached = null;
-  let custom; // undefined = ainda não testou, null = não existe
+  let custom; // undefined = not checked yet, null = doesn't exist
 
-  // aleatório com semente: o desenho é sempre o mesmo
+  // seeded random: the painting is always the same
   function rng(seed) {
     let s = seed >>> 0;
     return () => {
@@ -37,7 +37,7 @@
       const a = R() * Math.PI * 2;
       const d = Math.sqrt(R());
       const x = cx + Math.cos(a) * d * w;
-      const y = cy + Math.sin(a) * d * h * (Math.sin(a) > 0 ? 0.45 : 1); // base mais reta
+      const y = cy + Math.sin(a) * d * h * (Math.sin(a) > 0 ? 0.45 : 1); // flatter base
       const r = (0.25 + R() * 0.55) * h * 1.3;
       const g = c.createRadialGradient(x, y - r * 0.25, 0, x, y, r);
       g.addColorStop(0, `rgba(255,255,255,${alpha})`);
@@ -57,7 +57,7 @@
     const c = cv.getContext('2d');
     const R = rng(20011025);
 
-    // céu
+    // sky
     let g = c.createLinearGradient(0, 0, 0, H * 0.8);
     g.addColorStop(0, '#0c48c4');
     g.addColorStop(0.3, '#2a72e4');
@@ -66,7 +66,7 @@
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
 
-    // brilho do sol (canto de cima)
+    // sun glow (top corner)
     g = c.createRadialGradient(W * 0.86, -H * 0.05, 0, W * 0.86, -H * 0.05, H * 0.75);
     g.addColorStop(0, 'rgba(255,255,255,0.55)');
     g.addColorStop(0.35, 'rgba(210,235,255,0.18)');
@@ -74,7 +74,7 @@
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
 
-    // nuvens: fiapos altos e cúmulos fofos
+    // clouds: high wisps and puffy cumulus
     for (let i = 0; i < 6; i++) cloud(c, R, W * (0.1 + R() * 0.8), H * (0.07 + R() * 0.12), W * 0.16, H * 0.025, 26, 0.18);
     cloud(c, R, W * 0.27, H * 0.3, W * 0.15, H * 0.085, 70, 0.42);
     cloud(c, R, W * 0.12, H * 0.38, W * 0.09, H * 0.05, 36, 0.38);
@@ -82,7 +82,7 @@
     cloud(c, R, W * 0.88, H * 0.36, W * 0.1, H * 0.05, 34, 0.32);
     cloud(c, R, W * 0.47, H * 0.44, W * 0.12, H * 0.03, 30, 0.28);
 
-    // colina do fundo, mais azulada
+    // back hill, more bluish
     hillPath(c, [0.42, 0.72, 0.6, 0.66, 0.8, 0.6, 1.0, 0.63]);
     g = c.createLinearGradient(0, H * 0.6, 0, H * 0.8);
     g.addColorStop(0, '#6fae4c');
@@ -90,7 +90,7 @@
     c.fillStyle = g;
     c.fill();
 
-    // colina da frente
+    // front hill
     const front = [0, 0.67, 0.12, 0.58, 0.3, 0.51, 0.45, 0.58, 0.6, 0.66, 0.74, 0.79, 0.88, 0.76, 0.94, 0.74, 1.0, 0.72, 1.0, 0.72];
     hillPath(c, front);
     g = c.createRadialGradient(W * 0.3, H * 0.5, 0, W * 0.3, H * 0.5, W * 0.85);
@@ -101,7 +101,7 @@
     c.fillStyle = g;
     c.fill();
 
-    // textura de grama: risquinhos claros e escuros só dentro da colina
+    // grass texture: small light and dark strokes, only inside the hill
     c.save();
     hillPath(c, front);
     c.clip();
@@ -117,7 +117,7 @@
       c.lineTo(x + (R() - 0.5) * 3, y - len);
       c.stroke();
     }
-    // brilho na crista, vindo de cima
+    // highlight on the ridge, light from above
     g = c.createLinearGradient(0, H * 0.5, 0, H * 0.7);
     g.addColorStop(0, 'rgba(230,255,190,0.35)');
     g.addColorStop(1, 'rgba(230,255,190,0)');
@@ -125,7 +125,7 @@
     c.fillRect(0, 0, W, H);
     c.restore();
 
-    // névoa leve no horizonte
+    // light haze on the horizon
     g = c.createLinearGradient(0, H * 0.55, 0, H * 0.75);
     g.addColorStop(0, 'rgba(220,238,255,0)');
     g.addColorStop(0.5, 'rgba(220,238,255,0.12)');

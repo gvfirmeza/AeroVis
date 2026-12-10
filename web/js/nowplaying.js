@@ -1,18 +1,18 @@
 /*
- * "Tocando agora". No PC roda um modo demonstração com faixas fictícias.
- * Na TV, o app Android vai chamar window.AeroVis.setNowPlaying({...}) com os
- * dados do Spotify, e os comandos vão pra window.AeroVisAndroid.control(cmd).
+ * "Now Playing". On a PC it runs a demo mode with made-up tracks.
+ * On the TV, the Android app calls window.AeroVis.setNowPlaying({...}) with the
+ * Spotify data, and commands go to window.AeroVisAndroid.control(cmd).
  */
 (function (AV) {
   'use strict';
 
   const DEMO = [
-    { title: 'Céu de Vidro', artist: 'Frutiger Club', album: 'Aero', duration: 214, hue: 205 },
-    { title: 'Garota do MSN', artist: 'Os Plugins', album: 'Status: Ausente', duration: 187, hue: 320 },
-    { title: 'Download Completo', artist: 'Banda Larga', album: '56k', duration: 241, hue: 130 },
-    { title: 'Protetor de Tela', artist: 'Pixel 2000', album: 'Modo Espera', duration: 199, hue: 265 },
-    { title: 'Bolhas de Sabão', artist: 'Cristal Aqua', album: 'Translúcido', duration: 226, hue: 185 },
-    { title: 'Colina Verde', artist: 'DJ Luna', album: 'Papel de Parede', duration: 252, hue: 95 },
+    { title: 'Glass Sky', artist: 'Frutiger Club', album: 'Aero', duration: 214, hue: 205 },
+    { title: 'MSN Girl', artist: 'The Plugins', album: 'Status: Away', duration: 187, hue: 320 },
+    { title: 'Download Complete', artist: 'Broadband', album: '56k', duration: 241, hue: 130 },
+    { title: 'Screensaver', artist: 'Pixel 2000', album: 'Standby Mode', duration: 199, hue: 265 },
+    { title: 'Soap Bubbles', artist: 'Crystal Aqua', album: 'Translucent', duration: 226, hue: 185 },
+    { title: 'Green Hill', artist: 'DJ Luna', album: 'Wallpaper', duration: 252, hue: 95 },
   ];
 
   function demoArt(t) {
@@ -49,7 +49,7 @@
     trackKey: '',
 
     init() {
-      // dentro do app da TV: sem faixas de demonstração, espera os dados do Spotify
+      // inside the TV app: no demo tracks, wait for the Spotify data
       if (window.AeroVisAndroid) {
         this.source = 'android';
         this.state.playing = false;
@@ -72,7 +72,7 @@
       this.emit(true);
     },
 
-    // chamado pelo app Android com os dados reais
+    // called by the Android app with the real data
     setExternal(d) {
       this.source = 'android';
       const key = (d.artist || '') + '|' + (d.title || '');

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AeroVis</title>
-  <meta name="claude:search" content="Visualizador de música em tela cheia no estilo dos players do começo dos anos 2000, com ondas, túneis e auras psicodélicas que rodam sozinhas como protetor de tela. Tem skins Y2K e Frutiger Aero (janela azul estilo XP sobre uma colina verde com céu azul, ou só o visual em tela cheia), menu de vidro navegável pelas setas e um painel de música tocando. Lembra os visualizers clássicos de media player e protetores de tela antigos.">
+  <meta name="claude:search" content="Full-screen music visualizer in the style of early-2000s media players, with waves, tunnels and psychedelic auras that run by themselves like a screensaver. It has Y2K and Frutiger Aero skins (an XP-style blue window over a green hill and blue sky, or just the full-screen visual), a glass menu you drive with the arrow keys and a now-playing panel. Reminiscent of classic media player visualizers and old screensavers.">
   <link rel="stylesheet" href="css/aero.css">
 </head>
 <body data-skin="luna">
   <div id="stage"></div>
 
-  <!-- fica por cima do visual, dentro da .screen da skin atual -->
+  <!-- sits on top of the visual, inside the current skin's .screen -->
   <div id="overlay">
     <div id="np-toast">
       <span class="np-art"></span>
@@ -30,13 +30,13 @@
       <span class="boot-word">Aero<b>Vis</b><sup>Y2K</sup></span>
     </div>
     <div class="boot-bar"><span class="boot-blocks"><i></i><i></i><i></i></span></div>
-    <div class="boot-foot">Edição Protetor de Tela</div>
+    <div class="boot-foot">Screensaver Edition</div>
   </div>
 
   <div id="fatal" hidden>
     <div class="fatal-box">
-      <b>Não deu pra iniciar o visual.</b>
-      <p>Este navegador não tem WebGL2 disponível. Tenta no Chrome ou no Edge atualizado.</p>
+      <b>Couldn't start the visualizer.</b>
+      <p>This browser doesn't have WebGL2. Try an up-to-date Chrome or Edge.</p>
       <code id="fatal-msg"></code>
     </div>
   </div>

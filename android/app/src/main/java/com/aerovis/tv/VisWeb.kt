@@ -13,8 +13,8 @@ import android.webkit.WebViewClient
 import org.json.JSONObject
 
 /**
- * WebView que roda o visualizer (pasta web/ empacotada nos assets) e a ponte
- * com a página: Android -> página via window.AeroVis, página -> Android via
+ * WebView that runs the visualizer (the web/ folder packaged into assets) and the
+ * bridge with the page: Android -> page via window.AeroVis, page -> Android via
  * window.AeroVisAndroid.
  */
 class VisWeb(ctx: Context, page: String, private val onControl: (String) -> Unit) {
@@ -25,7 +25,7 @@ class VisWeb(ctx: Context, page: String, private val onControl: (String) -> Unit
 
     init {
         if (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            // permite inspecionar pelo chrome://inspect do PC, via ADB
+            // allows inspecting from chrome://inspect on a PC, over ADB
             WebView.setWebContentsDebuggingEnabled(true)
         }
         setup(page)
@@ -61,20 +61,20 @@ class VisWeb(ctx: Context, page: String, private val onControl: (String) -> Unit
         view.requestFocus()
     }
 
-    /** manda os dados da música pra página (JSON de window.AeroVis.setNowPlaying) */
+    /** sends the track data to the page (JSON for window.AeroVis.setNowPlaying) */
     fun pushNowPlaying(json: String) {
         pendingNowPlaying = json
         if (!ready) return
         view.evaluateJavascript("window.AeroVis&&window.AeroVis.setNowPlaying(${JSONObject.quote(json)})", null)
     }
 
-    /** botão Voltar: a página fecha o que estiver aberto; se não tinha nada, devolve false */
+    /** Back button: the page closes whatever is open; if nothing was, returns false */
     fun back(done: (Boolean) -> Unit) {
         if (!ready) { done(false); return }
         view.evaluateJavascript("(window.AeroVis&&window.AeroVis.back())?'1':'0'") { r -> done(r == "\"1\"") }
     }
 
-    /** simula uma tecla na página (ex.: botão Menu do controle vira a tecla M) */
+    /** simulates a key press in the page (e.g. the remote's Menu button becomes the M key) */
     fun key(key: String) {
         view.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:${JSONObject.quote(key)}}))", null)
     }

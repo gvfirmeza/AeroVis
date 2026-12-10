@@ -1,171 +1,173 @@
 # AeroVis
 
-**Visualizador de música no estilo dos players do começo dos anos 2000**, feito pra deixar rodando na TV enquanto o Spotify toca. São ondas, fumaça, túneis e raios de luz que se deformam devagar e vão mudando de cor, como as visualizações Battery e Ambience da era Windows XP. A interface segue a estética Y2K / Frutiger Aero.
+**A music visualizer in the style of early-2000s media players**, made to keep running on the TV while Spotify plays. Waves, smoke, tunnels and light rays slowly warp and shift color, like the Battery and Ambience visualizations from the Windows XP era. The interface follows the Y2K / Frutiger Aero look.
 
-Roda no navegador do PC e como app de **Google TV / Android TV**. Na TV ele mostra a música que está tocando no Spotify e deixa controlar a reprodução pelo controle remoto.
+It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV it shows the song playing on Spotify and lets you control playback with the remote.
 
-![Skin Luna](docs/img/luna.jpg)
+![Luna skin](docs/img/luna.jpg)
 
-![Alguns dos visuais](docs/img/visuais.jpg)
+![Some of the visualizations](docs/img/visuals.jpg)
 
-## O que tem
+## Features
 
-- **17 visuais** em quatro pacotes:
-  - **Bateria:** Supernova, Dente-de-Leão, Fumaça ou Água, Caleidoscópio, Eu Vejo a Verdade
-  - **Ambiente:** Hipnose, Ralo, Água, Liquidificador, Niágara, Anônimo, Marca do X
-  - **Ondas:** Névoa do Oceano, Osciloscópio
-  - **Aura:** Cores em Movimento, Aurora, Bolha
-- **Modo Alquimia:** troca de visual sozinho de tempos em tempos e às vezes mistura dois visuais.
-- **Não escuta o áudio.** Os visuais rodam sozinhos, lentos e contínuos, como um protetor de tela. Não precisa de microfone nem de permissão de áudio.
+- **17 visualizations** in four packs:
+  - **Battery:** Supernova, Dandelion, Smoke or Water, Kaleidoscope, I See the Truth
+  - **Ambience:** Hypnosis, Drain, Water, Blender, Niagara, Anon, X Marks the Spot
+  - **Waves:** Ocean Mist, Scope
+  - **Aura:** Colors in Motion, Aurora, Bubble
+- **Alchemy mode:** switches visualizations by itself every so often, and sometimes blends two of them.
+- **Doesn't listen to the audio.** The visuals run on their own, slow and continuous, like a screensaver. No microphone or audio permission needed.
 - **2 skins:**
-  - **Tela Cheia:** só o visual, e os controles aparecem quando você aperta uma tecla.
-  - **Luna:** janela azul estilo XP sobre uma colina verde.
-- **"Tocando agora":** nome da música, artista e capa. No PC usa músicas fictícias de demonstração; na TV, os dados reais do Spotify ou de outro app de música.
-- **Menu de vidro navegável só com as setas**, pensado pro controle remoto. As opções incluem:
-  - velocidade e intensidade;
-  - paleta de cores (automática, ou fixa: azul, aqua, rosa, laranja Zune etc.);
-  - resolução interna e pixels grandes;
-  - scanlines, dither de 16 bits e vinheta;
-  - relógio.
-- **Protetor de tela** da TV (experimental).
+  - **Full Screen:** just the visualization; the controls show up when you press a key.
+  - **Luna:** an XP-style blue window over a green hill.
+- **Now Playing:** track name, artist and album art. On a PC it uses made-up demo tracks; on the TV, the real data from Spotify or any other music app.
+- **Glass menu you can drive with just the arrow keys**, built for a TV remote. Options include:
+  - speed and intensity;
+  - color palette (automatic, or fixed: blue, aqua, pink, Zune orange, etc.);
+  - internal resolution and chunky pixels;
+  - scanlines, 16-bit dithering and vignette;
+  - clock.
+- **TV screensaver** (experimental).
 
 ![Menu](docs/img/menu.jpg)
 
-## Rodar no PC
+![Full Screen skin](docs/img/fullscreen.jpg)
 
-Abra `web/index.html` no Chrome ou no Edge: dar dois cliques no arquivo já funciona, sem instalar nada. Precisa de WebGL2, que qualquer navegador atual tem.
+## Run it on a PC
 
-| Tecla | O que faz |
+Open `web/index.html` in Chrome or Edge. Double-clicking the file works, nothing to install. It needs WebGL2, which every current browser has.
+
+| Key | What it does |
 |---|---|
-| `←` `→` | Visual anterior / próximo |
-| `Enter` ou `M` | Abre o menu (Visualizações, Skins, Opções, Sobre) |
-| `↑` `↓` | Entra nos botões da skin (navega com as setas, `Enter` aperta) |
-| `Espaço` | Tocar / pausar |
-| `N` `P` | Próxima / faixa anterior |
-| `A` | Liga/desliga a Alquimia |
-| `S` | Troca de skin |
-| `H` | Esconde tudo, fica só o visual |
-| `F` | Tela cheia |
-| `Esc` | Voltar / fechar |
+| `←` `→` | Previous / next visualization |
+| `Enter` or `M` | Opens the menu (Visualizations, Skins, Options, About) |
+| `↑` `↓` | Moves into the skin's buttons (arrows to move, `Enter` to press) |
+| `Space` | Play / pause |
+| `N` `P` | Next / previous track |
+| `A` | Alchemy on / off |
+| `S` | Switch skin |
+| `H` | Hide everything, visualization only |
+| `F` | Full screen |
+| `Esc` | Back / close |
 
-**Papel de parede da Luna:** a colina e o céu são pintados pelo próprio app. Pra usar uma imagem sua, salve como `web/img/papel-de-parede.jpg`.
+**Luna wallpaper:** the hill and sky are painted by the app itself. To use your own picture, save it as `web/img/wallpaper.jpg`.
 
-## Instalar na TV (Google TV / Android TV)
+## Install it on the TV (Google TV / Android TV)
 
-O app da TV fica em `android/`: é um app Kotlin com um WebView que carrega a pasta `web/`. A instalação é feita pelo PC, com ADB.
+The TV app lives in `android/`: a Kotlin app with a WebView that loads the `web/` folder. You install it from a PC over ADB.
 
-### 1. Gerar o APK
+### 1. Build the APK
 
-Precisa de JDK 17+ e do Android SDK (platform 35). Em `android/`, crie um `local.properties` com `sdk.dir=CAMINHO-DO-SDK` e rode:
+You need JDK 17+ and the Android SDK (platform 35). In `android/`, create a `local.properties` file with `sdk.dir=PATH-TO-SDK` and run:
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
+The APK ends up in `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-### 2. Instalar o ADB no PC
+### 2. Install ADB on the PC
 
-Baixe o [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) da Google e extraia o zip. No Windows, abra o terminal dentro da pasta extraída e use `.\adb` no lugar de `adb` nos comandos abaixo.
+Download Google's [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and unzip it. On Windows, open a terminal inside the unzipped folder and use `.\adb` instead of `adb` in the commands below.
 
-### 3. Liberar a depuração na TV
+### 3. Enable debugging on the TV
 
-1. Vá em **Configurações → Sistema → Sobre** e aperte OK umas 7 vezes em **Build do SO** até liberar as Opções do desenvolvedor.
-2. Em **Configurações → Sistema → Opções do desenvolvedor**, ligue a **Depuração USB**.
-3. Pegue o IP da TV em **Configurações → Rede e Internet** (clicando na rede conectada).
+1. Go to **Settings → System → About** and press OK about 7 times on **Android TV OS build** until Developer options are unlocked.
+2. In **Settings → System → Developer options**, turn on **USB debugging**.
+3. Find the TV's IP address in **Settings → Network & Internet** (select the connected network).
 
-### 4. Conectar e instalar
+### 4. Connect and install
 
-Com o PC na mesma rede da TV:
+With the PC on the same network as the TV:
 
 ```bash
-adb connect IP-DA-TV
+adb connect TV-IP
 ```
 
-Na primeira vez, aceite o aviso que aparece na TV. Depois instale:
+The first time, accept the prompt that shows up on the TV. Then install:
 
 ```bash
 adb install -r app-debug.apk
 ```
 
-### 5. Mostrar a música do Spotify
+### 5. Show the Spotify track
 
-É preciso liberar uma vez o acesso à sessão de mídia:
+You need to grant access to the media session once:
 
 ```bash
 adb shell cmd notification allow_listener com.aerovis.tv/com.aerovis.tv.MediaListener
 ```
 
-Sem isso o app funciona, só não mostra o nome da música. Os botões de tocar, pausar e pular continuam funcionando.
+Without it the app still works, it just doesn't show the track name. The play, pause and skip buttons keep working.
 
-Depois é só colocar música no Spotify e abrir o **AeroVis** na lista de apps da TV. No controle:
-- as setas navegam e o OK seleciona;
-- **Voltar** fecha o menu e, sem nada aberto, sai do app;
-- **Menu** abre o menu;
-- os botões de mídia do controle vão direto pro Spotify.
+Then just play music on Spotify and open **AeroVis** from the TV's app list. On the remote:
+- the arrows move and OK selects;
+- **Back** closes the menu and, with nothing open, exits the app;
+- **Menu** opens the menu;
+- the remote's media buttons go straight to Spotify.
 
-### 6. (Opcional) Protetor de tela
+### 6. (Optional) Screensaver
 
-Anote o protetor atual, pra poder voltar depois:
+Write down the current screensaver so you can switch back later:
 
 ```bash
 adb shell settings get secure screensaver_components
 ```
 
-Ative o AeroVis:
+Turn on AeroVis:
 
 ```bash
 adb shell settings put secure screensaver_components com.aerovis.tv/.AeroDream
 ```
 
-Pra voltar, rode o mesmo `put` com o valor que você anotou. Algumas Google TVs forçam o modo ambiente do Google e podem ignorar essa configuração.
+To switch back, run the same `put` with the value you wrote down. Some Google TVs force Google's ambient mode and may ignore this setting.
 
-### Problemas
+### Troubleshooting
 
-- **Ver o que acontece dentro do app:** com a TV conectada no ADB, abra `chrome://inspect` no Chrome do PC.
-- **Ver os logs do app:**
+- **See what's happening inside the app:** with the TV connected over ADB, open `chrome://inspect` in Chrome on the PC.
+- **See the app's logs:**
 
   ```bash
   adb logcat -d -s AeroVis
   ```
 
-- **Erro de assinatura ao reinstalar:** o APK de depuração é assinado com uma chave gerada na máquina que compilou. Se o `install -r` reclamar de assinatura, desinstale e instale de novo (as configurações do app se perdem):
+- **Signature error when reinstalling:** the debug APK is signed with a key generated on the machine that built it. If `install -r` complains about the signature, uninstall and install again (the app's settings are lost):
 
   ```bash
   adb uninstall com.aerovis.tv
   ```
 
-## Como funciona
+## How it works
 
-Os visuais usam a técnica clássica dos visualizers antigos, feita em WebGL2:
-1. **Warp:** cada frame pega o anterior e aplica zoom, giro, redemoinho, ondulação, fluxo de fumaça e desfoque, escurecendo um pouco.
-2. **Fontes de luz:** a imagem recebe luz o tempo todo pelas bordas, por um núcleo com raios no centro e por uma névoa. É isso que mantém a tela sempre cheia.
-3. **Formas:** linhas de onda, anéis e brilhos são desenhados por cima.
-4. **Cor:** a imagem final é colorida por uma paleta de um matiz só, que vai girando devagar, e esticada pra tela a partir de uma resolução baixa (270 linhas por padrão), com dither e scanlines opcionais.
+The visuals use the classic technique of the old visualizers, done in WebGL2:
+1. **Warp:** every frame takes the previous one and applies zoom, rotation, swirl, ripples, smoke flow and blur, darkening it a little.
+2. **Light sources:** the image keeps receiving light from the edges, from a core with rays in the center, and from a fog. That's what keeps the screen always full.
+3. **Shapes:** wave lines, rings and glows are drawn on top.
+4. **Color:** the final image is colored by a single-hue palette that slowly rotates, and stretched to the screen from a low resolution (270 lines by default), with optional dithering and scanlines.
 
-Não existe análise de áudio: o "ritmo" vem de um sinal sintético suave.
+There's no audio analysis: the "rhythm" comes from a smooth synthetic signal.
 
 ```
-web/              o app (HTML/CSS/JS puro, sem build); é o que vai dentro do APK
-  js/engine.js      WebGL2: warp, fontes de luz, formas e composição retrô
-  js/presets.js     camadas, paletas e os 17 visuais
-  js/director.js    transição entre visuais e modo Alquimia
-  js/signal.js      sinal sintético que dá movimento às ondas
-  js/ui.js          menu, skins e navegação por setas
-  js/skins.js       as skins Tela Cheia e Luna
-  js/wallpaper.js   papel de parede da Luna, pintado no canvas
-  js/nowplaying.js  "Tocando agora" (demonstração no PC, Spotify na TV)
-android/          app da TV: WebView, leitura da sessão de mídia, protetor de tela
-tools/            página pra testar os visuais isolados
-docs/             pesquisa e plano do projeto
+web/              the app (plain HTML/CSS/JS, no build step); this is what goes inside the APK
+  js/engine.js      WebGL2: warp, light sources, shapes and retro compositing
+  js/presets.js     layers, palettes and the 17 visualizations
+  js/director.js    transitions between visualizations and Alchemy mode
+  js/signal.js      synthetic signal that drives the waves
+  js/ui.js          menu, skins and arrow-key navigation
+  js/skins.js       the Full Screen and Luna skins
+  js/wallpaper.js   Luna wallpaper, painted on a canvas
+  js/nowplaying.js  Now Playing (demo on a PC, Spotify on the TV)
+android/          TV app: WebView, media session reader, screensaver
+tools/            page for testing visualizations on their own
+docs/             project research and plan
 ```
 
-### Ponte entre a página e o app Android
+### Bridge between the page and the Android app
 
-- `window.AeroVis.setNowPlaying({title, artist, album, art, playing, position, duration})`: o app manda os dados da música.
-- `window.AeroVis.back()`: o app chama no botão Voltar; retorna `false` se a página não tinha nada pra fechar.
-- `window.AeroVisAndroid.control('play' | 'next' | 'prev' | 'stop')`: a página manda comandos pro player.
+- `window.AeroVis.setNowPlaying({title, artist, album, art, playing, position, duration})`: the app sends the track data.
+- `window.AeroVis.back()`: the app calls it on the Back button; returns `false` if the page had nothing to close.
+- `window.AeroVisAndroid.control('play' | 'next' | 'prev' | 'stop')`: the page sends commands to the player.
 
-## Aviso
+## Disclaimer
 
-Projeto de fã, sem ligação com a Microsoft. Windows, Windows XP e Windows Media Player são marcas da Microsoft. Os visuais, a interface e as imagens deste repositório foram feitos do zero, inspirados na estética da época. Nenhum arquivo, código ou imagem dos produtos originais está incluído.
+Fan project, not affiliated with Microsoft. Windows, Windows XP and Windows Media Player are trademarks of Microsoft. The visuals, interface and images in this repository were made from scratch, inspired by the look of the era. No files, code or images from the original products are included.

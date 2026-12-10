@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- capas de álbum que vêm por link -->
+    <!-- album art that comes as a link -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- é app de TV: sem tela de toque, com launcher da Google TV -->
+    <!-- TV app: no touchscreen, with a Google TV launcher entry -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
@@ -29,7 +29,7 @@
             </intent-filter>
         </activity>
 
-        <!-- só existe pra ter permissão de ler o que o Spotify está tocando (liberada por ADB) -->
+        <!-- only exists to get permission to read what Spotify is playing (granted over ADB) -->
         <service
             android:name=".MediaListener"
             android:exported="false"
@@ -40,7 +40,7 @@
             </intent-filter>
         </service>
 
-        <!-- protetor de tela -->
+        <!-- screensaver -->
         <service
             android:name=".AeroDream"
             android:exported="true"

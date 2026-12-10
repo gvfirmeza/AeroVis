@@ -15,7 +15,7 @@ android {
         versionName = "0.1"
     }
 
-    // o app web (pasta web/ na raiz do repositório) vai inteiro pros assets
+    // the web app (the web/ folder at the repo root) goes into assets as-is
     sourceSets["main"].assets.srcDir("../../web")
 
     buildTypes {

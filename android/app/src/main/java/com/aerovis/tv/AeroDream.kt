@@ -3,8 +3,8 @@ package com.aerovis.tv
 import android.service.dreams.DreamService
 
 /**
- * Protetor de tela da TV: o mesmo visual, só em tela cheia, sem menu.
- * Qualquer botão do controle sai do protetor. Ativar pelo ADB:
+ * TV screensaver: the same visuals, full screen only, no menu.
+ * Any remote button exits the screensaver. Enable it over ADB:
  *   adb shell settings put secure screensaver_components com.aerovis.tv/.AeroDream
  */
 class AeroDream : DreamService() {

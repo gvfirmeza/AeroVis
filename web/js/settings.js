@@ -1,24 +1,24 @@
-/* Configurações: opções do menu, valores padrão e salvamento local. */
+/* Settings: menu options, defaults and local storage. */
 (function (AV) {
   'use strict';
 
   const OPTIONS = [
-    { key: 'auto', label: 'Troca automática', type: 'toggle', def: true },
-    { key: 'shuffle', label: 'Ordem das visualizações', choices: [[true, 'Alquimia (aleatória)'], [false, 'Sequência']], def: true },
-    { key: 'interval', label: 'Trocar a cada', choices: [[15, '15 segundos'], [30, '30 segundos'], [60, '1 minuto'], [120, '2 minutos'], [300, '5 minutos']], def: 30 },
-    { key: 'speed', label: 'Velocidade', choices: [[0.5, 'Bem lenta'], [0.75, 'Lenta'], [1, 'Normal'], [1.25, 'Rápida'], [1.6, 'Turbo']], def: 1 },
-    { key: 'intensity', label: 'Intensidade das ondas', choices: [[0.6, 'Suave'], [1, 'Normal'], [1.35, 'Forte']], def: 1 },
-    { key: 'palette', label: 'Paleta de cores', choices: () => AV.PALETTES.map((p) => [p.id, p.name]), def: 'auto' },
-    { key: 'res', label: 'Resolução interna', choices: [[180, 'Raiz (320p)'], [270, 'Clássica (480p)'], [360, 'Nítida (640p)'], [540, 'HD (960p)']], def: 270 },
-    { key: 'pixel', label: 'Ampliação', choices: [[false, 'Suave'], [true, 'Pixelada']], def: false },
-    { key: 'scan', label: 'Linhas de TV de tubo', type: 'toggle', def: false },
-    { key: 'dither', label: 'Cores 16 bits', type: 'toggle', def: false },
-    { key: 'vignette', label: 'Vinheta nas bordas', type: 'toggle', def: true },
-    { key: 'trackInfo', label: 'Nome da música na tela', choices: [['change', 'Ao trocar de faixa'], ['always', 'Sempre'], ['never', 'Nunca']], def: 'change' },
-    { key: 'visInfo', label: 'Nome da visualização', choices: [[true, 'Mostrar ao trocar'], [false, 'Esconder']], def: true },
-    { key: 'clock', label: 'Relógio', type: 'toggle', def: false },
-    { key: 'sounds', label: 'Sons da interface', type: 'toggle', def: true },
-    { key: 'boot', label: 'Tela de abertura', type: 'toggle', def: true },
+    { key: 'auto', label: 'Auto switch', type: 'toggle', def: true },
+    { key: 'shuffle', label: 'Visualization order', choices: [[true, 'Alchemy (random)'], [false, 'In sequence']], def: true },
+    { key: 'interval', label: 'Switch every', choices: [[15, '15 seconds'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']], def: 30 },
+    { key: 'speed', label: 'Speed', choices: [[0.5, 'Very slow'], [0.75, 'Slow'], [1, 'Normal'], [1.25, 'Fast'], [1.6, 'Turbo']], def: 1 },
+    { key: 'intensity', label: 'Wave intensity', choices: [[0.6, 'Soft'], [1, 'Normal'], [1.35, 'Strong']], def: 1 },
+    { key: 'palette', label: 'Color palette', choices: () => AV.PALETTES.map((p) => [p.id, p.name]), def: 'auto' },
+    { key: 'res', label: 'Internal resolution', choices: [[180, 'Old school (320p)'], [270, 'Classic (480p)'], [360, 'Sharp (640p)'], [540, 'HD (960p)']], def: 270 },
+    { key: 'pixel', label: 'Upscaling', choices: [[false, 'Smooth'], [true, 'Pixelated']], def: false },
+    { key: 'scan', label: 'CRT scanlines', type: 'toggle', def: false },
+    { key: 'dither', label: '16-bit color', type: 'toggle', def: false },
+    { key: 'vignette', label: 'Edge vignette', type: 'toggle', def: true },
+    { key: 'trackInfo', label: 'Track name on screen', choices: [['change', 'On track change'], ['always', 'Always'], ['never', 'Never']], def: 'change' },
+    { key: 'visInfo', label: 'Visualization name', choices: [[true, 'Show on change'], [false, 'Hide']], def: true },
+    { key: 'clock', label: 'Clock', type: 'toggle', def: false },
+    { key: 'sounds', label: 'Interface sounds', type: 'toggle', def: true },
+    { key: 'boot', label: 'Splash screen', type: 'toggle', def: true },
   ];
 
   const KEY = 'aerovis.settings.v2';
@@ -33,12 +33,12 @@
       v.preset = 'supernova';
       try {
         Object.assign(v, JSON.parse(localStorage.getItem(KEY) || '{}'));
-      } catch (e) { /* sem localStorage */ }
+      } catch (e) { /* no localStorage */ }
       this.values = v;
       return v;
     },
     save() {
-      try { localStorage.setItem(KEY, JSON.stringify(this.values)); } catch (e) { /* ignora */ }
+      try { localStorage.setItem(KEY, JSON.stringify(this.values)); } catch (e) { /* ignore */ }
     },
     set(key, value) {
       this.values[key] = value;
@@ -47,7 +47,7 @@
     },
     on(fn) { this.listeners.push(fn); },
     choicesOf(opt) {
-      if (opt.type === 'toggle') return [[true, 'Ligado'], [false, 'Desligado']];
+      if (opt.type === 'toggle') return [[true, 'On'], [false, 'Off']];
       return typeof opt.choices === 'function' ? opt.choices() : opt.choices;
     },
     labelOf(opt) {

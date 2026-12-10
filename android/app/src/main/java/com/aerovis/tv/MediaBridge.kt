@@ -18,9 +18,9 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 /**
- * Lê o que está tocando (Spotify ou outro app de música) pela sessão de mídia do
- * Android e manda comandos de volta. Ler a música exige o acesso a notificações,
- * liberado uma vez pelo ADB. Os comandos funcionam mesmo sem esse acesso.
+ * Reads what is playing (Spotify or another music app) from Android's media
+ * session and sends commands back. Reading the track needs notification access,
+ * granted once over ADB. The commands work even without that access.
  */
 class MediaBridge(private val ctx: Context, private val push: (String) -> Unit) {
 
@@ -39,7 +39,7 @@ class MediaBridge(private val ctx: Context, private val push: (String) -> Unit) 
         override fun onMetadataChanged(metadata: MediaMetadata?) = send()
         override fun onPlaybackStateChanged(state: PlaybackState?) {
             send()
-            // se outro app começou a tocar, troca pra ele
+            // if another app started playing, switch to it
             if (state?.state == PlaybackState.STATE_PLAYING) refresh()
         }
         override fun onSessionDestroyed() {
@@ -55,7 +55,7 @@ class MediaBridge(private val ctx: Context, private val push: (String) -> Unit) 
             listening = true
             refresh()
         } catch (e: SecurityException) {
-            Log.i("AeroVis", "sem acesso a notificações: não dá pra ler a música")
+            Log.i("AeroVis", "no notification access: can't read the current track")
             send()
         }
     }
@@ -130,7 +130,7 @@ class MediaBridge(private val ctx: Context, private val push: (String) -> Unit) 
         push(o.toString())
     }
 
-    /** capa do álbum: bitmap vira data URL (JPEG pequeno); se só tiver link, manda o link */
+    /** album art: a bitmap becomes a data URL (small JPEG); if there is only a link, send the link */
     private fun art(m: MediaMetadata?, track: String): String? {
         if (m == null) return null
         val bmp = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
@@ -161,7 +161,7 @@ class MediaBridge(private val ctx: Context, private val push: (String) -> Unit) 
         null
     }
 
-    /** comandos vindos da página: play (alterna), next, prev, stop */
+    /** commands from the page: play (toggles), next, prev, stop */
     fun control(cmd: String) {
         main.post {
             val c = controller
@@ -174,7 +174,7 @@ class MediaBridge(private val ctx: Context, private val push: (String) -> Unit) 
                     "stop" -> t.pause()
                 }
             } else {
-                // sem acesso à sessão: manda a tecla de mídia pro app que estiver tocando
+                // no session access: send the media key to whichever app is playing
                 val code = when (cmd) {
                     "play" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
                     "next" -> KeyEvent.KEYCODE_MEDIA_NEXT

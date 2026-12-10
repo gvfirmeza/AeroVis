@@ -1,4 +1,4 @@
-/* Sons da interface sintetizados na hora (nada copiado do Windows). */
+/* Interface sounds, synthesized on the fly (nothing copied from Windows). */
 (function (AV) {
   'use strict';
 

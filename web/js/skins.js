@@ -1,6 +1,6 @@
 /*
- * Skins: molduras no estilo dos players Y2K, desenhadas do zero em HTML/CSS.
- * Cada skin tem um .screen (onde entra o visual), campos [data-bind] e botões [data-act].
+ * Skins: Y2K-player style frames, drawn from scratch in HTML/CSS.
+ * Each skin has a .screen (where the visual goes), [data-bind] fields and [data-act] buttons.
  */
 (function (AV) {
   'use strict';
@@ -21,37 +21,37 @@
     note: `<svg ${P}><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.5" r="2.6"/></svg>`,
   };
 
-  // logotipo: orbe azul com onda
+  // logo: blue orb with a wave
   const LOGO = `<span class="logo-orb"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 21c3-7 6-7 9 0s6 7 9 0 6-7 10-1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></span>`;
 
   const btn = (act, icon, cls = '', label = '') =>
     `<button class="fx ${cls}" data-act="${act}" title="${label}" aria-label="${label}">${ICONS[icon]}</button>`;
 
   const playBtn = (cls) =>
-    `<button class="fx ${cls}" data-act="play" title="Tocar/Pausar" aria-label="Tocar ou pausar"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></button>`;
+    `<button class="fx ${cls}" data-act="play" title="Play/Pause" aria-label="Play or pause"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></button>`;
 
   const SKINS = [
     {
-      id: 'tela',
-      name: 'Tela Cheia',
-      desc: 'Só o visual. Os controles aparecem quando você aperta alguma tecla.',
+      id: 'full',
+      name: 'Full Screen',
+      desc: 'Just the visual. The controls show up when you press a key.',
       html: `
-<div class="skin skin-tela">
+<div class="skin skin-full">
   <div class="screen"></div>
   <div class="hud fade-ui">
     <div class="hud-bar">
-      ${btn('prev', 'prev', 'round sm', 'Faixa anterior')}
+      ${btn('prev', 'prev', 'round sm', 'Previous track')}
       ${playBtn('orb')}
-      ${btn('next', 'next', 'round sm', 'Próxima faixa')}
+      ${btn('next', 'next', 'round sm', 'Next track')}
       <div class="hud-info">
         <div class="hud-title" data-bind="title"></div>
         <div class="hud-artist" data-bind="artist"></div>
         <div class="seek"><i data-bind="seek"></i></div>
       </div>
       <div class="hud-vis">
-        ${btn('vis-prev', 'left', 'round xs', 'Visual anterior')}
+        ${btn('vis-prev', 'left', 'round xs', 'Previous visual')}
         <span data-bind="vis"></span>
-        ${btn('vis-next', 'right', 'round xs', 'Próximo visual')}
+        ${btn('vis-next', 'right', 'round xs', 'Next visual')}
       </div>
       ${btn('menu', 'menu', 'round sm', 'Menu')}
     </div>
@@ -61,7 +61,7 @@
     {
       id: 'luna',
       name: 'Luna',
-      desc: 'Janela azul da era XP sobre a colina verde e o céu azul.',
+      desc: 'XP-era blue window over a green hill and blue sky.',
       html: `
 <div class="skin skin-luna">
   <div class="desk-hill"><i class="glare"></i></div>
@@ -70,36 +70,36 @@
       ${LOGO}<span class="luna-ttext">AeroVis</span>
       <span class="luna-tbtns"><i class="tb min"></i><i class="tb max"></i><i class="tb close"></i></span>
     </div>
-    <div class="luna-menu"><span>Arquivo</span><span>Exibir</span><span>Reproduzir</span><span>Ferramentas</span><span>Ajuda</span></div>
+    <div class="luna-menu"><span>File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span></div>
     <div class="luna-body">
       <nav class="luna-task">
-        <button class="fx task on" data-act="noop">Tocando<br>Agora</button>
-        <button class="fx task" data-act="tab:visuais">Visua&shy;lizações</button>
+        <button class="fx task on" data-act="noop">Now Playing</button>
+        <button class="fx task" data-act="tab:visuals">Visuali&shy;zations</button>
         <button class="fx task" data-act="tab:skins">Skins</button>
-        <button class="fx task" data-act="tab:opcoes">Opções</button>
-        <button class="fx task" data-act="tab:sobre">Sobre</button>
+        <button class="fx task" data-act="tab:options">Options</button>
+        <button class="fx task" data-act="tab:about">About</button>
       </nav>
       <div class="luna-center">
         <div class="luna-toolbar">
-          ${btn('vis-prev', 'left', 'pill-btn', 'Visual anterior')}
+          ${btn('vis-prev', 'left', 'pill-btn', 'Previous visual')}
           <span class="luna-visname" data-bind="vis"></span>
-          ${btn('vis-next', 'right', 'pill-btn', 'Próximo visual')}
-          ${btn('shuffle', 'shuffle', 'pill-btn', 'Alquimia: trocar sozinho')}
+          ${btn('vis-next', 'right', 'pill-btn', 'Next visual')}
+          ${btn('shuffle', 'shuffle', 'pill-btn', 'Alchemy: switch by itself')}
         </div>
         <div class="screen luna-screen"></div>
         <div class="lcd"><span class="lcd-status" data-bind="status"></span><span class="lcd-marquee" data-bind="marquee"></span><span class="lcd-time" data-bind="time"></span></div>
       </div>
       <aside class="luna-list">
-        <div class="luna-list-head">${ICONS.grid}<span>Visualizações</span></div>
+        <div class="luna-list-head">${ICONS.grid}<span>Visualizations</span></div>
         <div class="vis-list" data-list="presets"></div>
       </aside>
     </div>
     <div class="luna-transport">
       ${playBtn('orb big')}
-      ${btn('stop', 'stop', 'round sm', 'Parar')}
+      ${btn('stop', 'stop', 'round sm', 'Stop')}
       <div class="luna-skip">
-        ${btn('prev', 'prev', 'round sm', 'Faixa anterior')}
-        ${btn('next', 'next', 'round sm', 'Próxima faixa')}
+        ${btn('prev', 'prev', 'round sm', 'Previous track')}
+        ${btn('next', 'next', 'round sm', 'Next track')}
       </div>
       <div class="seek luna-seek"><i data-bind="seek"></i></div>
       <span class="vol">${ICONS.vol}<span class="vol-track"><i></i></span></span>

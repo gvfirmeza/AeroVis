@@ -1,4 +1,4 @@
-/* AeroVis: visual Y2K / Luna / Frutiger Aero. 1rem = 16px numa tela 1080p. */
+/* AeroVis: Y2K / Luna / Frutiger Aero look. 1rem = 16px on a 1080p screen. */
 
 * { box-sizing: border-box; }
 
@@ -25,7 +25,7 @@ body:not(.awake):not(.menu-open) { cursor: none; }
 #vis { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
-/* ---------- botões base ---------- */
+/* ---------- base buttons ---------- */
 .fx {
   border: 0;
   margin: 0;
@@ -150,7 +150,7 @@ body.playing .ico-play, body:not(.playing) .ico-pause { display: none !important
 .logo-orb svg { width: 72%; height: 72%; position: relative; }
 .logo-orb.big { width: 6.5rem; height: 6.5rem; box-shadow: 0 0 2.5rem rgba(40, 140, 255, 0.55); }
 
-/* ---------- avisos por cima do visual ---------- */
+/* ---------- notices on top of the visual ---------- */
 #np-toast {
   position: absolute;
   left: 2.2rem;
@@ -205,17 +205,17 @@ body.playing .ico-play, body:not(.playing) .ico-pause { display: none !important
   align-items: flex-end;
   color: #fff;
   font-family: Tahoma, "Segoe UI", Verdana, sans-serif;
-  /* sombra seca de 1px, igual os textos da área de trabalho do XP */
+  /* hard 1px shadow, like the XP desktop text */
   text-shadow: 0.08rem 0.08rem 0 rgba(0, 0, 0, 0.85), 0 0 0.4rem rgba(0, 0, 0, 0.45);
 }
 .clk-time { font-size: 3rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .clk-date { font-size: 1rem; opacity: 0.9; }
 .clk-date::first-letter { text-transform: uppercase; }
-body[data-skin="tela"] #clock { top: 1.4rem; bottom: auto; right: 2rem; }
-body[data-skin="tela"] #vis-toast { top: auto; bottom: 8.5rem; right: 50%; transform: translateX(50%); }
-body[data-skin="tela"].awake #vis-toast:not(.show) { opacity: 0; }
+body[data-skin="full"] #clock { top: 1.4rem; bottom: auto; right: 2rem; }
+body[data-skin="full"] #vis-toast { top: auto; bottom: 8.5rem; right: 50%; transform: translateX(50%); }
+body[data-skin="full"].awake #vis-toast:not(.show) { opacity: 0; }
 
-/* ---------- modo "só o visual" (H) ---------- */
+/* ---------- "visual only" mode (H) ---------- */
 body.clean .screen {
   position: fixed !important;
   inset: 0 !important;
@@ -228,9 +228,9 @@ body.clean .screen {
 body.clean .hud { display: none; }
 
 /* =====================================================
-   SKIN: TELA CHEIA
+   SKIN: FULL SCREEN
    ===================================================== */
-.skin-tela .screen { position: absolute; inset: 0; }
+.skin-full .screen { position: absolute; inset: 0; }
 .fade-ui { opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
 body.awake .fade-ui, body.controls .fade-ui { opacity: 1; pointer-events: auto; }
 .hud { position: absolute; left: 50%; bottom: 2.4rem; transform: translateX(-50%); z-index: 4; }
@@ -246,7 +246,7 @@ body.awake .fade-ui, body.controls .fade-ui { opacity: 1; pointer-events: auto; 
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-.skin-tela .round {
+.skin-full .round {
   color: #e5f2ff;
   background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.4), rgba(120, 150, 190, 0.2) 45%, rgba(10, 20, 40, 0.5) 100%);
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -259,7 +259,7 @@ body.awake .fade-ui, body.controls .fade-ui { opacity: 1; pointer-events: auto; 
 .hud-vis span { min-width: 11rem; text-align: center; font-size: 1.05rem; color: #bfe3ff; }
 
 /* =====================================================
-   SKIN: LUNA (era XP)
+   SKIN: LUNA (XP era)
    ===================================================== */
 .desk-hill {
   position: absolute;
@@ -267,7 +267,7 @@ body.awake .fade-ui, body.controls .fade-ui { opacity: 1; pointer-events: auto; 
   overflow: hidden;
   background: #3a82e8 center / cover no-repeat;
 }
-/* reflexo de luz, bem Frutiger Aero */
+/* light glare, very Frutiger Aero */
 .desk-hill .glare {
   position: absolute;
   right: -10%;
@@ -603,12 +603,12 @@ body.menu-open::after { content: ""; position: fixed; inset: 0; background: rgba
 .arr svg { width: 100%; height: 100%; fill: #3b6fb0; }
 .opt-row.focus .arr, .opt-row:hover .arr { opacity: 1; }
 
-/* miniaturas das skins, desenhadas em CSS */
+/* skin thumbnails, drawn in CSS */
 .sk-prev { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 0.3rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 .sk-prev i { position: absolute; display: block; }
-.sk-tela { background: radial-gradient(circle at 50% 45%, #ffd0dc, #e2486c 18%, #7a0f2a 45%, #1a0008 80%); }
-.sk-tela i:nth-child(1) { left: 28%; right: 28%; bottom: 9%; height: 13%; border-radius: 1rem; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.45); }
-.sk-tela i:nth-child(2) { left: 45%; bottom: 7%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #8fd0ff, #1f5fd6 60%, #0b2f8a); }
+.sk-full { background: radial-gradient(circle at 50% 45%, #ffd0dc, #e2486c 18%, #7a0f2a 45%, #1a0008 80%); }
+.sk-full i:nth-child(1) { left: 28%; right: 28%; bottom: 9%; height: 13%; border-radius: 1rem; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.45); }
+.sk-full i:nth-child(2) { left: 45%; bottom: 7%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #8fd0ff, #1f5fd6 60%, #0b2f8a); }
 .sk-luna { background: radial-gradient(ellipse 115% 50% at 32% 110%, #86cc4a, #3d8a1e 69%, transparent 70%), linear-gradient(#1a5bcf, #7fb7f5 60%, #e6f3ff); }
 .sk-luna i:nth-child(1) { left: 8%; right: 8%; top: 10%; bottom: 8%; border-radius: 0.25rem 0.25rem 0 0; background: linear-gradient(90deg, #3654c4 14%, #b6c6f2 14%); border-top: 0.45rem solid #0a5ef0; box-shadow: 0 0 0 1px #00138c; }
 .sk-luna i:nth-child(2) { left: 25%; right: 30%; top: 26%; bottom: 26%; background: radial-gradient(circle, #3e7bff, #08123a 60%, #000); border-radius: 0.15rem; }
@@ -637,7 +637,7 @@ kbd {
 }
 
 /* =====================================================
-   ABERTURA
+   SPLASH SCREEN
    ===================================================== */
 #boot {
   position: fixed;

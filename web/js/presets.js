@@ -1,6 +1,6 @@
 /*
- * Camadas (formas desenhadas a cada frame) + presets (combinação de warp e camadas).
- * Visuais originais, feitos no espírito dos visualizers do WMP da era XP/Vista.
+ * Layers (shapes drawn every frame) + presets (a warp combined with layers).
+ * Original visuals, made in the spirit of the XP/Vista-era media player visualizers.
  */
 (function (AV) {
   'use strict';
@@ -31,7 +31,7 @@
 
   function alphaOf(L, s, w, t) {
     let a = (L.i === undefined ? 1 : L.i) * w;
-    // osc: liga e desliga devagar, criando faixas (ondas vindo pra tela)
+    // osc: slowly fades in and out, making bands (waves coming at the screen)
     if (L.osc) a *= 0.5 + 0.5 * Math.sin(t * L.osc);
     return a;
   }
@@ -61,7 +61,7 @@
   }
 
   const LAYERS = {
-    // osciloscópio circular
+    // circular oscilloscope
     ring(g, asp, s, t, L, w) {
       const N = L.pts || 128;
       const pts = new Array(N * 2);
@@ -79,7 +79,7 @@
       g.line(pts, L.width || 2, colorOf(L, t), alphaOf(L, s, w, t), L.hard || 1, true, perPointColors(L, t, N));
     },
 
-    // osciloscópio XY (a "minhoca" no meio)
+    // XY oscilloscope (the "worm" in the middle)
     lissajous(g, asp, s, t, L, w) {
       const N = L.pts || 200;
       const n = s.wave.length;
@@ -99,7 +99,7 @@
       g.line(pts, L.width || 2, colorOf(L, t), alphaOf(L, s, w, t), L.hard || 1, false, perPointColors(L, t, N));
     },
 
-    // osciloscópio horizontal (ou vertical)
+    // horizontal (or vertical) oscilloscope
     scope(g, asp, s, t, L, w) {
       const N = L.pts || 160;
       const pts = new Array(N * 2);
@@ -121,7 +121,7 @@
       g.line(pts, L.width || 2, colorOf(L, t), alphaOf(L, s, w, t), L.hard || 1, false, perPointColors(L, t, N));
     },
 
-    // barras de espectro
+    // spectrum bars
     bars(g, asp, s, t, L, w, st) {
       const n = L.count || 32;
       const span = (L.span || 0.9) * asp;
@@ -144,7 +144,7 @@
       }
     },
 
-    // bolhas de luz passeando
+    // drifting light blobs
     blobs(g, asp, s, t, L, w) {
       const n = L.count || 5;
       const a = alphaOf(L, s, w, t);
@@ -158,13 +158,13 @@
       }
     },
 
-    // brilho no centro
+    // center glow
     glow(g, asp, s, t, L, w) {
       const rad = L.size * (1 + (L.beat || 0.3) * (s.beat - 0.5));
       g.blob(L.x || 0, L.y || 0, rad, colorOf(L, t), alphaOf(L, s, w, t), L.hard || 2.5);
     },
 
-    // partículas lentas (sem piscar)
+    // slow particles (no flicker)
     sparkles(g, asp, s, t, L, w) {
       const n = L.count || 20;
       const a = alphaOf(L, s, w, t);
@@ -186,7 +186,7 @@
       }
     },
 
-    // teia: raios ondulados saindo do centro
+    // web: wavy rays coming out of the center
     web(g, asp, s, t, L, w) {
       const n = L.count || 10;
       const a = alphaOf(L, s, w, t);
@@ -212,21 +212,21 @@
     decay: 0.985, hue: 0, blur: 0, mirror: 0, hole: 0, noise: 0, edge: 0, fade: 0.0015,
     waveX: 0, waveY: 0, driftX: 0, driftY: 0, wander: 0, tint: [1, 1, 1],
     flow: 0, flowScale: 2.5, flowSpeed: 0.08,
-    // fontes de luz contínuas (o warp arrasta e a tela fica sempre cheia, como no WMP)
+    // continuous light sources (the warp drags them around so the screen is always full)
     soft: 0, edgeGlow: 0, edgeWidth: 0.3, fog: 0, fogScale: 2.5, fogSpeed: 0.04,
     core: 0, coreSize: 0.25, coreRays: 4,
   };
 
   const PACKS = [
-    { id: 'bateria', name: 'Bateria' },
-    { id: 'ambiente', name: 'Ambiente' },
-    { id: 'ondas', name: 'Ondas' },
+    { id: 'battery', name: 'Battery' },
+    { id: 'ambience', name: 'Ambience' },
+    { id: 'waves', name: 'Waves' },
     { id: 'aura', name: 'Aura' },
   ];
 
-  /* Paletas: pontos [posição, matiz, saturação, brilho]. Como no WMP, quase
-     sempre é um matiz só (escuro → cor → branco) que vai mudando devagar.
-     lo = brilho do tom mais escuro (fundo nunca fica preto puro). */
+  /* Palettes: stops [position, hue, saturation, value]. Like the old players, it's
+     almost always a single hue (dark → color → white) that shifts slowly.
+     lo = value of the darkest tone (the background never goes pure black). */
   function mono(h, o = {}) {
     const sat = o.sat === undefined ? 0.85 : o.sat;
     const lo = o.lo === undefined ? 0.12 : o.lo;
@@ -239,30 +239,30 @@
   }
 
   const PAL = {
-    morango: mono(0.985, { sat: 0.9, lo: 0.2, cyc: 0, wob: 0.03 }),
-    tunel: mono(0.5, { sat: 0.8, lo: 0.18 }),
-    fumaca: mono(0.74, { sat: 0.35, lo: 0.06, cyc: 0.002 }),
+    strawberry: mono(0.985, { sat: 0.9, lo: 0.2, cyc: 0, wob: 0.03 }),
+    tunnel: mono(0.5, { sat: 0.8, lo: 0.18 }),
+    smoke: mono(0.74, { sat: 0.35, lo: 0.06, cyc: 0.002 }),
     pastel: mono(0.12, { sat: 0.35, lo: 0.42, cyc: 0.003, shift: 0.05 }),
-    verdade: { stops: [[0, 0.62, 0.9, 0.04], [0.35, 0.7, 0.7, 0.45], [0.6, 0.33, 0.9, 0.8], [0.85, 0.18, 0.75, 1], [1, 0.16, 0.15, 1]], cyc: 0.003, wob: 0.05 },
-    leao: mono(0.46, { sat: 0.65, lo: 0.06, shift: -0.04 }),
-    azulClaro: mono(0.6, { sat: 0.5, lo: 0.32, cyc: 0.003 }),
-    rosaAgua: mono(0.96, { sat: 0.45, lo: 0.34 }),
-    azul: mono(0.66, { sat: 0.9, lo: 0.14 }),
+    truth: { stops: [[0, 0.62, 0.9, 0.04], [0.35, 0.7, 0.7, 0.45], [0.6, 0.33, 0.9, 0.8], [0.85, 0.18, 0.75, 1], [1, 0.16, 0.15, 1]], cyc: 0.003, wob: 0.05 },
+    dandelion: mono(0.46, { sat: 0.65, lo: 0.06, shift: -0.04 }),
+    lightBlue: mono(0.6, { sat: 0.5, lo: 0.32, cyc: 0.003 }),
+    pinkWater: mono(0.96, { sat: 0.45, lo: 0.34 }),
+    blue: mono(0.66, { sat: 0.9, lo: 0.14 }),
     niagara: mono(0.0, { sat: 0.88, lo: 0.16, cyc: 0.003 }),
     anon: mono(0.16, { sat: 0.8, lo: 0.34, cyc: 0.004 }),
-    oceano: { stops: [[0, 0.6, 1, 0], [0.35, 0.58, 1, 0.45], [0.65, 0.53, 0.8, 0.85], [0.9, 0.5, 0.35, 1], [1, 0.5, 0, 1]], cyc: 0.001, wob: 0.04 },
-    fosforo: mono(0.33, { sat: 0.9, lo: 0.04, cyc: 0.002, wob: 0.06 }),
-    arcoIris: { stops: [[0, 0.75, 0.9, 0.1], [0.25, 0.85, 0.85, 0.6], [0.5, 0.02, 0.8, 0.95], [0.72, 0.12, 0.7, 1], [0.9, 0.18, 0.3, 1], [1, 0.2, 0, 1]], cyc: 0.012, wob: 0 },
+    ocean: { stops: [[0, 0.6, 1, 0], [0.35, 0.58, 1, 0.45], [0.65, 0.53, 0.8, 0.85], [0.9, 0.5, 0.35, 1], [1, 0.5, 0, 1]], cyc: 0.001, wob: 0.04 },
+    phosphor: mono(0.33, { sat: 0.9, lo: 0.04, cyc: 0.002, wob: 0.06 }),
+    rainbow: { stops: [[0, 0.75, 0.9, 0.1], [0.25, 0.85, 0.85, 0.6], [0.5, 0.02, 0.8, 0.95], [0.72, 0.12, 0.7, 1], [0.9, 0.18, 0.3, 1], [1, 0.2, 0, 1]], cyc: 0.012, wob: 0 },
     aurora: { stops: [[0, 0.66, 0.9, 0.05], [0.35, 0.45, 0.85, 0.45], [0.65, 0.38, 0.7, 0.85], [0.88, 0.8, 0.3, 1], [1, 0.8, 0, 1]], cyc: 0.003, wob: 0.06 },
-    bolha: mono(0.86, { sat: 0.75, lo: 0.0 }),
-    xis: mono(0.36, { sat: 0.8, lo: 0.12 }),
+    bubble: mono(0.86, { sat: 0.75, lo: 0.0 }),
+    xmarks: mono(0.36, { sat: 0.8, lo: 0.12 }),
   };
 
   const PRESETS = [
-    // ---------- Bateria ----------
+    // ---------- Battery ----------
     {
-      // bola de luz no meio de um campo vermelho, risco branco na diagonal
-      id: 'supernova', name: 'Supernova', pack: 'bateria', pal: PAL.morango,
+      // ball of light in a red field, white streak across the diagonal
+      id: 'supernova', name: 'Supernova', pack: 'battery', pal: PAL.strawberry,
       warp: { zoom: 1.006, rot: 0.001, rotWobble: 0.002, blur: 0.45, decay: 0.986, flow: 0.35, soft: 0.15,
         core: 0.03, coreSize: 0.32, coreRays: 3, fog: 0.003, fogScale: 2, edge: 2 },
       layers: [
@@ -271,16 +271,16 @@
       ],
     },
     {
-      // raios saindo do centro, como um dente-de-leão
-      id: 'leao', name: 'Dente-de-Leão', pack: 'bateria', pal: PAL.leao,
+      // rays coming out of the center, like a dandelion
+      id: 'dandelion', name: 'Dandelion', pack: 'battery', pal: PAL.dandelion,
       warp: { zoom: 1.009, blur: 0.9, decay: 0.976, rotWobble: 0.0015, core: 0.05, coreSize: 0.22, coreRays: 7, soft: 0.04, edge: 2 },
       layers: [
         { type: 'sparkles', count: 24, r: 0.2, size: 0.012, color: [1, 1, 1], i: 0.7, speed: 0.06 },
       ],
     },
     {
-      // fumaça girando devagar, cinza-lilás
-      id: 'plasma', name: 'Fumaça ou Água', pack: 'bateria', pal: PAL.fumaca,
+      // slowly swirling smoke, lilac gray
+      id: 'smoke', name: 'Smoke or Water', pack: 'battery', pal: PAL.smoke,
       warp: { zoom: 1.0, rot: 0.0015, swirl: 0.018, flow: 1.4, flowScale: 2.2, flowSpeed: 0.05, decay: 0.993, soft: 0.25,
         fog: 0.011, fogScale: 2.4, fogSpeed: 0.05, edge: 2 },
       layers: [
@@ -288,7 +288,7 @@
       ],
     },
     {
-      id: 'caleido', name: 'Caleidoscópio', pack: 'bateria', pal: PAL.pastel,
+      id: 'kaleido', name: 'Kaleidoscope', pack: 'battery', pal: PAL.pastel,
       warp: { zoom: 1.007, rot: 0.0016, mirror: 6, flow: 0.45, blur: 0.25, decay: 0.989, soft: 0.12, edge: 2,
         core: 0.025, coreSize: 0.3, coreRays: 5, fog: 0.004, fogScale: 3.5 },
       layers: [
@@ -298,24 +298,24 @@
       ],
     },
     {
-      // anéis concêntricos que vão crescendo pra fora
-      id: 'pulsar', name: 'Eu Vejo a Verdade', pack: 'bateria', pal: PAL.verdade,
+      // concentric rings growing outward
+      id: 'truth', name: 'I See the Truth', pack: 'battery', pal: PAL.truth,
       warp: { zoom: 1.008, blur: 0.3, decay: 0.988, soft: 0.1, flow: 0.15, core: 0.04, coreSize: 0.2, coreRays: 6, edge: 2 },
       layers: [
         { type: 'ring', r: 0.14, amp: 0.05, color: [1, 1, 1], width: 3, hard: 1.2, i: 0.6, osc: 0.45, spin: 0.03 },
       ],
     },
-    // ---------- Ambiente ----------
+    // ---------- Ambience ----------
     {
-      // túnel: a luz entra pelas bordas e escorre pro centro
-      id: 'hipnose', name: 'Hipnose', pack: 'ambiente', pal: PAL.tunel,
+      // tunnel: light comes in from the edges and drains to the center
+      id: 'hypnosis', name: 'Hypnosis', pack: 'ambience', pal: PAL.tunnel,
       warp: { zoom: 0.988, rot: 0.003, rotWobble: 0.004, edge: 2, edgeGlow: 0.014, edgeWidth: 0.2,
         ripAmp: 0.0018, ripFreq: 38, ripSpeed: 0.6, decay: 0.991, soft: 0.18, hole: 0.1, flow: 0.2 },
       layers: [],
     },
     {
-      // espiral azul-clara com dois riscos cruzando
-      id: 'ralo', name: 'Ralo', pack: 'ambiente', pal: PAL.azulClaro,
+      // light-blue spiral with two crossing streaks
+      id: 'drain', name: 'Drain', pack: 'ambience', pal: PAL.lightBlue,
       warp: { zoom: 0.992, rot: 0.005, swirl: 0.04, edge: 2, edgeGlow: 0.01, edgeWidth: 0.2, decay: 0.992, soft: 0.15, flow: 0.3, hole: 0.05 },
       layers: [
         { type: 'scope', angle: 0.55, tilt: 0.2, amp: 0.1, span: 1.4, color: [1, 1, 1], width: 2.2, hard: 1.1, i: 0.7 },
@@ -323,8 +323,8 @@
       ],
     },
     {
-      // manchas rosadas ondulando, risco branco no meio
-      id: 'agua', name: 'Água', pack: 'ambiente', pal: PAL.rosaAgua,
+      // rippling pink blotches, white streak in the middle
+      id: 'water', name: 'Water', pack: 'ambience', pal: PAL.pinkWater,
       warp: { zoom: 1.004, ripAmp: 0.0022, ripFreq: 30, ripSpeed: 0.8, decay: 0.99, fog: 0.005, fogScale: 3, soft: 0.1, flow: 0.3,
         core: 0.03, coreSize: 0.3, coreRays: 5, edge: 2 },
       layers: [
@@ -333,16 +333,16 @@
       ],
     },
     {
-      // esfera azul rodando como um liquidificador
-      id: 'redemoinho', name: 'Liquidificador', pack: 'ambiente', pal: PAL.azul,
+      // blue sphere spinning like a blender
+      id: 'blender', name: 'Blender', pack: 'ambience', pal: PAL.blue,
       warp: { zoom: 1.0, rot: 0.003, swirl: 0.06, decay: 0.99, edge: 2, soft: 0.12, flow: 0.3, core: 0.012, coreSize: 0.5, coreRays: 3, fog: 0.002 },
       layers: [
         { type: 'scope', y: 0.1, amp: 0.14, tilt: 0.12, span: 1.2, color: [1, 1, 1], width: 2.4, hard: 1.1, i: 0.85 },
       ],
     },
     {
-      // faixas verticais escorrendo pra baixo
-      id: 'cachoeira', name: 'Niágara', pack: 'ambiente', pal: PAL.niagara,
+      // vertical bands running down
+      id: 'niagara', name: 'Niagara', pack: 'ambience', pal: PAL.niagara,
       warp: { zoom: 1.0, driftY: -0.003, waveX: 0.0012, flow: 0.35, flowScale: 3, decay: 0.988, soft: 0.1, fog: 0.003, fogScale: 3, edge: 2 },
       layers: [
         { type: 'scope', vertical: true, y: -1.1, amp: 0.05, span: 1.1, color: [1, 1, 1], width: 2.4, hard: 1.1, i: 0.7, sway: 0.15 },
@@ -352,8 +352,8 @@
       ],
     },
     {
-      // campo amarelo escorrendo pra esquerda, riscos atravessando
-      id: 'fumaca', name: 'Anônimo', pack: 'ambiente', pal: PAL.anon,
+      // yellow field flowing left, streaks across it
+      id: 'anon', name: 'Anon', pack: 'ambience', pal: PAL.anon,
       warp: { zoom: 1.002, driftX: -0.0028, flow: 0.9, flowScale: 2.4, flowSpeed: 0.05, decay: 0.992, soft: 0.15, fog: 0.004,
         core: 0.015, coreSize: 0.25, coreRays: 5, waveY: 0.0008, edge: 2 },
       layers: [
@@ -362,25 +362,25 @@
       ],
     },
     {
-      // duas linhas cruzadas girando devagar
-      id: 'xis', name: 'Marca do X', pack: 'ambiente', pal: PAL.xis,
+      // two crossed lines slowly turning
+      id: 'xmarks', name: 'X Marks the Spot', pack: 'ambience', pal: PAL.xmarks,
       warp: { zoom: 1.003, rot: 0.0015, swirl: 0.03, decay: 0.988, soft: 0.12, flow: 0.4, fog: 0.003, edge: 2 },
       layers: [
         { type: 'scope', angle: 0.6, spin: 0.02, amp: 0.1, span: 1.4, color: [1, 1, 1], width: 2.4, hard: 1.1, i: 0.75 },
         { type: 'scope', angle: -0.6, spin: 0.02, amp: 0.1, span: 1.4, phase: 0.5, color: [1, 1, 1], width: 2.4, hard: 1.1, i: 0.7 },
       ],
     },
-    // ---------- Ondas ----------
+    // ---------- Waves ----------
     {
-      id: 'nevoa', name: 'Névoa do Oceano', pack: 'ondas', pal: PAL.oceano,
+      id: 'oceanmist', name: 'Ocean Mist', pack: 'waves', pal: PAL.ocean,
       warp: { zoom: 1.002, driftY: 0.002, flow: 0.6, blur: 0.15, decay: 0.975 },
       layers: [
         { type: 'bars', count: 36, h: 0.55, y: -0.05, gap: 0.4, mirror: 1, cBot: [0.25, 0.25, 0.25], cTop: [0.9, 0.9, 0.9], i: 0.55 },
       ],
     },
     {
-      // linha verde deixando rastro de fumaça
-      id: 'scope', name: 'Osciloscópio', pack: 'ondas', pal: PAL.fosforo,
+      // green line leaving a smoke trail
+      id: 'scope', name: 'Scope', pack: 'waves', pal: PAL.phosphor,
       warp: { zoom: 1.003, rot: 0.0006, rotWobble: 0.0012, decay: 0.984, flow: 0.7, flowScale: 2.4, flowSpeed: 0.05, soft: 0.12, edge: 2 },
       layers: [
         { type: 'scope', y: 0, amp: 0.4, tilt: 0.35, color: [1, 1, 1], width: 2.4, hard: 1.1, taper: 0.4, sway: 0.2, i: 0.9 },
@@ -389,7 +389,7 @@
     },
     // ---------- Aura ----------
     {
-      id: 'cores', name: 'Cores em Movimento', pack: 'aura', pal: PAL.arcoIris,
+      id: 'colors', name: 'Colors in Motion', pack: 'aura', pal: PAL.rainbow,
       warp: { zoom: 1.002, rot: 0.0012, flow: 1.2, flowScale: 2, flowSpeed: 0.05, decay: 0.992, fog: 0.0035, fogScale: 2.4, soft: 0.2, edge: 2 },
       layers: [
         { type: 'blobs', count: 4, size: 0.22, rx: 0.7, ry: 0.6, color: [1, 1, 1], i: 0.18, speed: 0.7, hard: 2.6 },
@@ -405,8 +405,8 @@
       ],
     },
     {
-      // disco rosado no escuro, com raios escorrendo pro centro
-      id: 'bolha', name: 'Bolha', pack: 'aura', pal: PAL.bolha,
+      // pink disc in the dark, rays draining to the center
+      id: 'bubble', name: 'Bubble', pack: 'aura', pal: PAL.bubble,
       warp: { zoom: 0.994, blur: -0.35, decay: 0.993, hole: 0.03, soft: 0.05, ripAmp: 0.0012, ripFreq: 22, ripSpeed: 0.6, rotWobble: 0.002 },
       layers: [
         { type: 'ring', r: 0.6, amp: 0.07, color: [1, 1, 1], width: 4, hard: 1.2, spin: 0.02, i: 0.9 },
@@ -415,17 +415,17 @@
   ];
 
   const PALETTES = [
-    { id: 'auto', name: 'Automática (muda sozinha)' },
-    { id: 'luna', name: 'Luna Azul', stops: [[0, [0, 0.02, 0.08]], [0.35, [0.04, 0.16, 0.54]], [0.65, [0.18, 0.48, 1]], [0.85, [0.62, 0.82, 1]], [1, [1, 1, 1]]] },
+    { id: 'auto', name: 'Automatic (shifts by itself)' },
+    { id: 'luna', name: 'Luna Blue', stops: [[0, [0, 0.02, 0.08]], [0.35, [0.04, 0.16, 0.54]], [0.65, [0.18, 0.48, 1]], [0.85, [0.62, 0.82, 1]], [1, [1, 1, 1]]] },
     { id: 'aqua', name: 'Aqua', stops: [[0, [0, 0.03, 0.05]], [0.35, [0, 0.23, 0.27]], [0.65, [0.03, 0.63, 0.76]], [0.85, [0.64, 0.96, 1]], [1, [1, 1, 1]]] },
-    { id: 'rosa', name: 'Rosa Y2K', stops: [[0, [0.04, 0, 0.04]], [0.35, [0.42, 0.02, 0.32]], [0.65, [1, 0.3, 0.7]], [0.85, [1, 0.75, 0.9]], [1, [1, 1, 1]]] },
-    { id: 'oliva', name: 'Oliva', stops: [[0, [0.02, 0.03, 0]], [0.35, [0.12, 0.16, 0.04]], [0.65, [0.42, 0.56, 0.14]], [0.85, [0.83, 0.9, 0.62]], [1, [1, 1, 1]]] },
-    { id: 'prata', name: 'Prata', stops: [[0, [0, 0, 0.01]], [0.4, [0.22, 0.24, 0.28]], [0.75, [0.66, 0.7, 0.76]], [1, [1, 1, 1]]] },
-    { id: 'zune', name: 'Laranja Zune', stops: [[0, [0, 0, 0]], [0.35, [0.23, 0.08, 0]], [0.65, [1, 0.42, 0]], [0.85, [1, 0.82, 0.54]], [1, [1, 1, 1]]] },
-    { id: 'matrix', name: 'Fósforo Verde', stops: [[0, [0, 0, 0]], [0.35, [0, 0.14, 0]], [0.7, [0, 0.67, 0.2]], [1, [0.75, 1, 0.75]]] },
+    { id: 'pink', name: 'Y2K Pink', stops: [[0, [0.04, 0, 0.04]], [0.35, [0.42, 0.02, 0.32]], [0.65, [1, 0.3, 0.7]], [0.85, [1, 0.75, 0.9]], [1, [1, 1, 1]]] },
+    { id: 'olive', name: 'Olive', stops: [[0, [0.02, 0.03, 0]], [0.35, [0.12, 0.16, 0.04]], [0.65, [0.42, 0.56, 0.14]], [0.85, [0.83, 0.9, 0.62]], [1, [1, 1, 1]]] },
+    { id: 'silver', name: 'Silver', stops: [[0, [0, 0, 0.01]], [0.4, [0.22, 0.24, 0.28]], [0.75, [0.66, 0.7, 0.76]], [1, [1, 1, 1]]] },
+    { id: 'zune', name: 'Zune Orange', stops: [[0, [0, 0, 0]], [0.35, [0.23, 0.08, 0]], [0.65, [1, 0.42, 0]], [0.85, [1, 0.82, 0.54]], [1, [1, 1, 1]]] },
+    { id: 'matrix', name: 'Green Phosphor', stops: [[0, [0, 0, 0]], [0.35, [0, 0.14, 0]], [0.7, [0, 0.67, 0.2]], [1, [0.75, 1, 0.75]]] },
   ];
 
-  /* monta 256 cores da paleta de um preset no instante t */
+  /* builds the 256 colors of a preset's palette at time t */
   function buildPal(pal, t, out, mixInto) {
     const st = pal.stops;
     const shift = t * (pal.cyc || 0) + (pal.wob || 0) * Math.sin(t * 0.07);

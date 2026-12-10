@@ -1,8 +1,8 @@
 /*
- * Engine WebGL2 no estilo dos visualizers antigos:
- *   1) warp: o frame anterior é distorcido (zoom, giro, ondulação), escurecido e tingido
- *   2) draw: formas novas (ondas, anéis, barras) são somadas por cima
- *   3) composite: estica a imagem de baixa resolução pra tela + efeitos retrô
+ * WebGL2 engine in the style of the old visualizers:
+ *   1) warp: the previous frame is distorted (zoom, rotation, ripples), darkened and tinted
+ *   2) draw: new shapes (waves, rings, bars) are added on top
+ *   3) composite: stretches the low-res image to the screen + retro effects
  */
 (function (AV) {
   'use strict';
@@ -36,7 +36,7 @@ float vn(vec2 p) {
   vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), u.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), u.x), u.y);
 }
-// campo de fluxo suave: deforma a imagem como fumaça/tinta
+// smooth flow field: warps the image like smoke/ink
 vec2 flow(vec2 p) {
   float t = uTime * uFlowSpeed;
   vec2 q = p * uFlowScale;
@@ -87,7 +87,7 @@ void main() {
   } else {
     c = samp(uv);
   }
-  // suaviza (difusão): o rastro vira fumaça/aquarela em vez de linha dura
+  // soften (diffusion): trails become smoke/watercolor instead of hard lines
   if (uSoft > 0.0) {
     vec2 px = 1.5 / uRes;
     vec3 nb = (samp(uv + vec2(px.x, 0.0)).rgb + samp(uv - vec2(px.x, 0.0)).rgb +
@@ -95,7 +95,7 @@ void main() {
     c.rgb = mix(c.rgb, nb, uSoft);
   }
   vec3 col = c.rgb * uDecay * uTint;
-  // fontes de luz contínuas, que o warp arrasta e enchem a tela
+  // continuous light sources that the warp drags around, keeping the screen full
   vec2 q = (vUv - uCenter) * vec2(asp, 1.0);
   float rq = length(q);
   vec2 dirq = q / max(rq, 1e-4);
@@ -222,8 +222,8 @@ void main() {
     return { p, u };
   }
 
-  /* Geometria: 9 floats por vértice (pos2, local3, cor4). Coordenadas
-     centradas: y de -1 (baixo) a 1 (cima), x de -asp a asp. */
+  /* Geometry: 9 floats per vertex (pos2, local3, color4). Centered
+     coordinates: y from -1 (bottom) to 1 (top), x from -asp to asp. */
   class Geo {
     constructor() {
       this.data = new Float32Array(9 * 6 * 4096);
@@ -247,7 +247,7 @@ void main() {
       d[i++] = r; d[i++] = g; d[i++] = b; d[i] = a;
       this.count++;
     }
-    /* linha poligonal; pts = [x0,y0,x1,y1,...]; cols opcional = [r,g,b,...] por ponto */
+    /* polyline; pts = [x0,y0,x1,y1,...]; optional cols = [r,g,b,...] per point */
     line(pts, widthPx, col, alpha, hard = 0.7, closed = false, cols = null) {
       const n = pts.length / 2;
       if (n < 2) return;
@@ -259,7 +259,7 @@ void main() {
         const x1 = pts[i1 * 2], y1 = pts[i1 * 2 + 1];
         let dx = x1 - x0, dy = y1 - y0;
         const len = Math.hypot(dx, dy) || 1e-6;
-        // prolonga um pouco pra não abrir buraco nas juntas
+        // extend a little so the joints don't leave gaps
         const ex = dx / len * w * 0.5, ey = dy / len * w * 0.5;
         const nx = -dy / len * w, ny = dx / len * w;
         let r0, g0, b0, r1, g1, b1;
@@ -309,7 +309,7 @@ void main() {
         preserveDrawingBuffer: !!opts.preserve,
         powerPreference: 'high-performance',
       });
-      if (!gl) throw new Error('WebGL2 indisponível');
+      if (!gl) throw new Error('WebGL2 not available');
       this.gl = gl;
       this.geo = new Geo();
       this.resW = 0;
@@ -372,7 +372,7 @@ void main() {
         gl.clear(gl.COLOR_BUFFER_BIT);
         fresh.push({ tex, fbo });
       }
-      // preserva a imagem atual ao trocar de resolução
+      // keep the current image when the resolution changes
       if (old.length) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, old[this.cur].fbo);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fresh[0].fbo);
@@ -418,7 +418,7 @@ void main() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     }
 
-    /* paleta já calculada (256 cores RGBA), atualizada a cada frame */
+    /* precomputed palette (256 RGBA colors), updated every frame */
     setPaletteData(data) {
       this.paletteKey = null;
       const gl = this.gl;
@@ -426,7 +426,7 @@ void main() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     }
 
-    /* w: parâmetros de warp já ajustados pro dt; draw(geo) preenche a geometria; post: efeitos */
+    /* w: warp parameters already scaled for dt; draw(geo) fills the geometry; post: effects */
     render(time, w, drawFn, post) {
       const gl = this.gl;
       const src = this.targets[this.cur];
@@ -478,13 +478,13 @@ void main() {
       gl.bindVertexArray(this.vaoFull);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      // 2) formas novas, somadas
+      // 2) new shapes, added on top
       const geo = this.geo;
       geo.reset(this.resH);
       drawFn(geo, this.resW / this.resH);
       if (geo.count > 0) {
         gl.enable(gl.BLEND);
-        // MAX em vez de soma: as juntas das linhas não "estouram" pra branco
+        // MAX instead of add: line joints don't blow out to white
         gl.blendEquation(gl.MAX);
         gl.useProgram(this.pDraw.p);
         gl.uniform1f(this.pDraw.u.uAsp, this.resW / this.resH);
@@ -496,7 +496,7 @@ void main() {
         gl.disable(gl.BLEND);
       }
 
-      // 3) composição na tela
+      // 3) composite to the screen
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       const pc = this.pComp;
