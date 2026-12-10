@@ -2,6 +2,14 @@
 
 > Objetivo: um app pra Google TV (TCL) que fica na tela enquanto o Spotify toca no fundo e reage à música com visualizações **o mais fiéis possível** às do Windows Media Player (era XP/Vista), com UI Y2K / Frutiger Aero.
 
+## Decisões (atualizado depois da conversa)
+
+- **Não escuta a música.** Os visuais rodam sozinhos, como protetor de tela. Uma "música falsa" interna dá ritmo às ondas. Isso elimina o maior risco técnico (captura de áudio). As seções 2 e 3 abaixo ficam como registro da pesquisa.
+- **Sem troca de visual na batida.**
+- **Mantém**: ler o nome da música do Spotify e controlar play/próxima pelo controle remoto (fase Android).
+- **Primeiro valida no PC** (`web/index.html`), depois empacota o APK e instala por ADB.
+- Nome provisório: **AeroVis**.
+
 ---
 
 ## 1. Como os visualizers do WMP funcionavam (e por que eram tão hipnóticos)
@@ -153,16 +161,13 @@ Abas no estilo WMP: **Tocando Agora · Visualizações · Skins · Opções**
 
 ## 7. Plano de desenvolvimento
 
-| Fase | Entrega | Onde testa |
+| Fase | Entrega | Status |
 |---|---|---|
-| **0. Viabilidade** | APK mínimo: barras reagindo ao Spotify na TCL | Sua TV |
-| **1. Engine** | WebGL2 com feedback/warp + 3 visuais base (Supernova, Barras, Scope) e entrada por MP3/microfone | Navegador do PC |
-| **2. App TV** | Shell Kotlin + WebView + ponte de áudio + sideload | Sua TV |
-| **3. Visual Y2K** | Skins (Tela cheia, Luna, Compacta, Glass) + menu com controle | PC → TV |
-| **4. Conteúdo** | Todos os pacotes, modo Alchemy, Tocando Agora com capa, controle do Spotify | TV |
-| **5. Extras** | Protetor de tela, paletas, autenticidade CRT, easter eggs | TV |
-
----
+| **1. Protótipo no PC** | Engine WebGL2 (feedback/warp/retrô), 16 visuais, modo Alquimia, 4 skins, menu Aero navegável por setas, "Tocando agora" de demonstração | ✅ feito, aguardando validação |
+| **2. Ajuste fino** | Calibrar visuais com as referências que você mandar, novos presets, sons | depois do seu feedback |
+| **3. App Android TV** | Shell Kotlin + WebView carregando `web/`, tecla Voltar, tela sempre ligada, APK pra instalar por ADB | próximo |
+| **4. Spotify** | `NotificationListenerService` lendo a sessão de mídia (título, artista, capa) e mandando play/pause/próxima | próximo |
+| **5. Protetor de tela** | `DreamService` pra virar o screensaver da Google TV (ativado por ADB) | depois |
 
 ## 8. Riscos e o que preciso de você
 

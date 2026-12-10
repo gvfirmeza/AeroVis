@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dev presets</title>
+<style>html,body{margin:0;background:#000}canvas{width:640px;height:360px;display:block}</style></head>
+<body><canvas id="c" width="640" height="360"></canvas>
+<script src="../web/js/signal.js"></script><script src="../web/js/engine.js"></script>
+<script src="../web/js/presets.js"></script><script src="../web/js/director.js"></script>
+<script>
+// Página de teste: renderiza um preset por N segundos simulados (?p=id&s=segundos)
+const q = new URLSearchParams(location.search);
+const eng = new AV.Engine(document.getElementById('c'), { preserve: true });
+eng.setResolution(+(q.get('rw') || 480), +(q.get('rh') || 270));
+const sig = new AV.Signal(); const dir = new AV.Director();
+dir.set(q.get('p') || 'supernova', true);
+const secs = +(q.get('s') || 6); const dt = 1 / 60; let t = 0;
+for (let i = 0; i < secs * 60; i++) {
+  t += dt; sig.update(dt, 1); sig.dt = dt; dir.update(dt, { auto: false });
+  eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3 });
+}
+window.DONE = true;
+</script></body></html>

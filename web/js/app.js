@@ -1,0 +1,157 @@
+/* Liga tudo: engine, sinal sintético, diretor, interface e o loop de animação. */
+(function (AV) {
+  'use strict';
+
+  const App = {
+    init() {
+      const S = AV.Settings;
+      S.load();
+      AV.NowPlaying.init();
+
+      this.canvas = document.createElement('canvas');
+      this.canvas.id = 'vis';
+      try {
+        this.engine = new AV.Engine(this.canvas);
+      } catch (e) {
+        document.getElementById('fatal').hidden = false;
+        document.getElementById('fatal-msg').textContent = e.message;
+        return;
+      }
+      this.signal = new AV.Signal();
+      this.director = new AV.Director();
+      this.director.onChange = (p) => {
+        if (!p.hybrid) { S.values.preset = p.id; S.save(); }
+        AV.UI.refreshVis(p);
+      };
+
+      AV.UI.init(this);
+      this.director.set(S.values.preset, true);
+      AV.UI.applySkin(S.values.skin);
+      AV.UI.refreshNow(AV.NowPlaying.state, true);
+      S.on((k) => this.onSetting(k));
+
+      this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+      this.canvas.addEventListener('webglcontextrestored', () => location.reload());
+
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (AV.UI.onKey(e)) e.preventDefault();
+      });
+      window.addEventListener('resize', () => this.resize());
+
+      this.boot();
+      this.t = 0;
+      this.last = performance.now();
+      requestAnimationFrame((ts) => this.loop(ts));
+    },
+
+    boot() {
+      const b = document.getElementById('boot');
+      if (!AV.Settings.values.boot) { b.remove(); return; }
+      setTimeout(() => b.classList.add('out'), 2600);
+      setTimeout(() => b.remove(), 3400);
+    },
+
+    observeScreen(el) {
+      if (this.ro) this.ro.disconnect();
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(el);
+      this.resize();
+    },
+
+    resize() {
+      const el = AV.UI.screenEl;
+      if (!el) return;
+      const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      const rh = AV.Settings.values.res;
+      this.engine.setResolution(Math.round(rh * w / h), rh);
+    },
+
+    onSetting(k) {
+      if (k === 'res') this.resize();
+      AV.UI.onSetting(k);
+    },
+
+    action(act) {
+      const S = AV.Settings;
+      const NP = AV.NowPlaying;
+      if (act.startsWith('set-preset:')) { this.director.set(act.slice(11)); return; }
+      if (act.startsWith('set-skin:')) {
+        S.set('skin', act.slice(9));
+        AV.UI.applySkin(S.values.skin);
+        if (AV.UI.mode === 'menu') AV.UI.setTab('skins', true);
+        return;
+      }
+      if (act.startsWith('tab:')) { AV.UI.openMenu(act.slice(4)); return; }
+      switch (act) {
+        case 'play': case 'next': case 'prev': case 'stop': NP.control(act); break;
+        case 'vis-next': this.director.step(1); break;
+        case 'vis-prev': this.director.step(-1); break;
+        case 'shuffle': S.set('auto', !S.values.auto); break;
+        case 'menu': AV.UI.openMenu(); break;
+        case 'close-menu': AV.UI.closeMenu(); break;
+        case 'skin-next': {
+          const i = AV.SKINS.findIndex((s) => s.id === S.values.skin);
+          this.action('set-skin:' + AV.SKINS[(i + 1) % AV.SKINS.length].id);
+          break;
+        }
+        case 'clean': document.body.classList.toggle('clean'); break;
+        case 'fullscreen':
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+          break;
+        default: break;
+      }
+    },
+
+    loop(ts) {
+      requestAnimationFrame((t) => this.loop(t));
+      if (document.hidden) { this.last = ts; return; }
+      const dt = Math.min(0.1, Math.max(0, (ts - this.last) / 1000));
+      this.last = ts;
+      const V = AV.Settings.values;
+      const sdt = dt * V.speed;
+      this.t += sdt;
+
+      this.signal.update(sdt, V.intensity);
+      this.signal.dt = sdt;
+      this.director.update(dt, V);
+      AV.NowPlaying.tick(dt);
+      AV.UI.tick(dt);
+
+      const pal = AV.PALETTES.find((p) => p.id === V.palette) || AV.PALETTES[0];
+      if (pal.stops) this.engine.setPalette(pal.id, pal.stops);
+      const t = this.t;
+      const sig = this.signal;
+      this.engine.render(
+        t,
+        this.director.warp(t, sig, sdt * 60),
+        (g, asp) => this.director.draw(g, asp, sig, t, 1),
+        {
+          pixel: V.pixel,
+          palMix: pal.stops ? 0.88 : 0,
+          scan: V.scan ? 1 : 0,
+          dither: V.dither,
+          vignette: V.vignette ? 0.35 : 0,
+          bright: 1,
+        });
+    },
+  };
+
+  // API pro app Android (WebView) conversar com a página
+  window.AeroVis = {
+    setNowPlaying(d) {
+      try { AV.NowPlaying.setExternal(typeof d === 'string' ? JSON.parse(d) : d); } catch (e) { /* ignora */ }
+    },
+    back() {
+      const consumed = AV.UI.onKey({ key: 'Escape' });
+      return !!consumed;
+    },
+  };
+
+  AV.App = App;
+  window.addEventListener('DOMContentLoaded', () => App.init());
+})(window.AV = window.AV || {});

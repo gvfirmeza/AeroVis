@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroVis</title>
+  <link rel="stylesheet" href="css/aero.css">
+</head>
+<body data-skin="luna">
+  <div id="stage"></div>
+
+  <!-- fica por cima do visual, dentro da .screen da skin atual -->
+  <div id="overlay">
+    <div id="np-toast">
+      <span class="np-art"></span>
+      <span class="np-text">
+        <span class="np-artist"></span>
+        <span class="np-title"></span>
+        <span class="np-album"></span>
+      </span>
+    </div>
+    <div id="vis-toast"></div>
+    <div id="clock" hidden></div>
+  </div>
+
+  <div id="boot">
+    <div class="boot-logo">
+      <span class="logo-orb big"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 21c3-7 6-7 9 0s6 7 9 0 6-7 10-1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></span>
+      <span class="boot-word">Aero<b>Vis</b><sup>Y2K</sup></span>
+    </div>
+    <div class="boot-bar"><span class="boot-blocks"><i></i><i></i><i></i></span></div>
+    <div class="boot-foot">Edição Protetor de Tela</div>
+  </div>
+
+  <div id="fatal" hidden>
+    <div class="fatal-box">
+      <b>Não deu pra iniciar o visual.</b>
+      <p>Este navegador não tem WebGL2 disponível. Tenta no Chrome ou no Edge atualizado.</p>
+      <code id="fatal-msg"></code>
+    </div>
+  </div>
+
+  <script src="js/signal.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/director.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/nowplaying.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

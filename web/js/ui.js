@@ -1,0 +1,504 @@
+/*
+ * Interface: skins, menu Aero, navegação por setas (pensada pro controle da TV),
+ * avisos na tela (nome da música, nome do visual, relógio).
+ */
+(function (AV) {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function fmtTime(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    const m = Math.floor(s / 60);
+    return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  const TABS = [
+    { id: 'visuais', name: 'Visualizações' },
+    { id: 'skins', name: 'Skins' },
+    { id: 'opcoes', name: 'Opções' },
+    { id: 'sobre', name: 'Sobre' },
+  ];
+
+  const UI = {
+    mode: 'view',
+    tab: 'visuais',
+    focusEl: null,
+    thumbs: {},
+    thumbsStarted: false,
+    awakeTimer: 0,
+    controlsTimer: 0,
+    trackToastTimer: 0,
+    visToastTimer: 0,
+    uiTick: 0,
+
+    init(app) {
+      this.app = app;
+      this.stage = $('#stage');
+      this.overlay = $('#overlay');
+      this._buildMenu();
+
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-act],[data-opt],[data-tab]');
+        if (!el) return;
+        e.preventDefault();
+        this.activate(el, true);
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (Math.abs(e.movementX) + Math.abs(e.movementY) > 0) this._mouseMoved = true;
+        this.wake();
+      });
+      document.addEventListener('keydown', () => { this._mouseMoved = false; }, true);
+      document.addEventListener('mouseover', (e) => {
+        if (!this._mouseMoved) return;
+        const el = e.target.closest('.fx');
+        if (el && (this.mode === 'menu' ? el.closest('#menu') : true)) this._markFocus(el, false);
+      });
+      AV.NowPlaying.on((s, changed) => this.refreshNow(s, changed));
+    },
+
+    // ---------- skins ----------
+    applySkin(id) {
+      const skin = AV.SKINS.find((s) => s.id === id) || AV.SKINS[0];
+      this.skin = skin;
+      this.stage.innerHTML = skin.html;
+      this.skinEl = this.stage.firstElementChild;
+      this.screenEl = $('.screen', this.skinEl);
+      this.screenEl.appendChild(this.app.canvas);
+      this.screenEl.appendChild(this.overlay);
+      document.body.dataset.skin = skin.id;
+      this._fillVisLists();
+      this.refreshNow(AV.NowPlaying.state, false);
+      if (this.app.director.cur) this.refreshVis(this.app.director.cur.preset, false);
+      this._refreshShuffle();
+      this.app.observeScreen(this.screenEl);
+      if (this.mode === 'controls') this.exitControls();
+    },
+
+    _fillVisLists() {
+      for (const box of $$('[data-list="presets"]', this.skinEl)) {
+        box.innerHTML = AV.PRESETS.map((p) =>
+          `<button class="fx vis-item" data-act="set-preset:${p.id}"><span class="vi-dot"></span>${esc(p.name)}</button>`).join('');
+      }
+    },
+
+    // ---------- dados na tela ----------
+    refreshNow(s, changed) {
+      const set = (k, v) => { for (const el of $$(`[data-bind="${k}"]`)) el.textContent = v; };
+      set('title', s.title || 'Nada tocando');
+      set('artist', s.artist || '');
+      set('marquee', s.artist ? `${s.artist} — ${s.title}` : (s.title || ''));
+      set('status', s.playing ? 'Tocando' : 'Pausado');
+      for (const el of $$('[data-bind="art"]')) {
+        el.style.backgroundImage = s.art ? `url("${s.art}")` : '';
+        el.classList.toggle('empty', !s.art);
+      }
+      document.body.classList.toggle('playing', !!s.playing);
+      this._refreshTime(s);
+      this._refreshTrackToast(s, changed);
+    },
+
+    _refreshTime(s) {
+      const pos = fmtTime(s.position);
+      const dur = s.duration ? fmtTime(s.duration) : '--:--';
+      for (const el of $$('[data-bind="time"]')) el.textContent = `${pos} / ${dur}`;
+      const pct = s.duration ? Math.min(100, s.position / s.duration * 100) : 0;
+      for (const el of $$('[data-bind="seek"]')) el.style.width = pct + '%';
+    },
+
+    _refreshTrackToast(s, changed) {
+      const mode = AV.Settings.values.trackInfo;
+      const t = $('#np-toast');
+      $('.np-artist', t).textContent = s.artist || '';
+      $('.np-title', t).textContent = s.title || '';
+      $('.np-album', t).textContent = s.album || '';
+      const art = $('.np-art', t);
+      art.style.backgroundImage = s.art ? `url("${s.art}")` : '';
+      art.classList.toggle('empty', !s.art);
+      clearTimeout(this.trackToastTimer);
+      if (mode === 'never' || !s.title) { t.classList.remove('show'); return; }
+      if (mode === 'always') { t.classList.add('show'); return; }
+      if (changed) {
+        t.classList.add('show');
+        this.trackToastTimer = setTimeout(() => t.classList.remove('show'), 7000);
+      }
+    },
+
+    refreshVis(p, toast = true) {
+      const name = p.name;
+      for (const el of $$('[data-bind="vis"]')) el.textContent = name;
+      for (const el of $$('[data-act^="set-preset:"]')) {
+        el.classList.toggle('on', el.dataset.act === 'set-preset:' + p.id);
+      }
+      if (toast && AV.Settings.values.visInfo) {
+        const v = $('#vis-toast');
+        const pack = p.hybrid ? 'Alquimia' : (AV.PACKS.find((k) => k.id === p.pack) || {}).name || '';
+        v.innerHTML = `<b>${esc(name)}</b><span>${esc(pack)}</span>`;
+        v.classList.add('show');
+        clearTimeout(this.visToastTimer);
+        this.visToastTimer = setTimeout(() => v.classList.remove('show'), 2600);
+      }
+    },
+
+    _refreshShuffle() {
+      const on = AV.Settings.values.auto;
+      for (const el of $$('[data-act="shuffle"]')) el.classList.toggle('on', on);
+    },
+
+    tick(dt) {
+      this.uiTick += dt;
+      if (this.uiTick < 0.25) return;
+      this.uiTick = 0;
+      this._refreshTime(AV.NowPlaying.state);
+      const c = $('#clock');
+      if (AV.Settings.values.clock) {
+        const d = new Date();
+        c.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        c.hidden = false;
+      } else c.hidden = true;
+    },
+
+    onSetting(key) {
+      if (key === 'auto') this._refreshShuffle();
+      if (key === 'trackInfo') this._refreshTrackToast(AV.NowPlaying.state, true);
+      if (this.mode === 'menu' && this.tab === 'opcoes') {
+        const row = $(`[data-opt="${key}"] .opt-val b`, this.menu);
+        const opt = AV.OPTIONS.find((o) => o.key === key);
+        if (row && opt) row.textContent = AV.Settings.labelOf(opt);
+      }
+      if (this.mode === 'menu' && this.tab === 'visuais' && key === 'auto') {
+        const b = $('[data-opt="auto"] .opt-val b', this.menu);
+        if (b) b.textContent = AV.Settings.labelOf(AV.OPTIONS[0]);
+      }
+    },
+
+    // ---------- acordar / esconder controles ----------
+    wake() {
+      document.body.classList.add('awake');
+      clearTimeout(this.awakeTimer);
+      this.awakeTimer = setTimeout(() => {
+        if (this.mode === 'view') document.body.classList.remove('awake');
+      }, 3500);
+    },
+
+    // ---------- menu ----------
+    _buildMenu() {
+      const m = document.createElement('div');
+      m.id = 'menu';
+      m.className = 'aero';
+      m.hidden = true;
+      m.innerHTML = `
+        <div class="aero-title">${AV.LOGO}<span class="aero-name">AeroVis</span>
+          <span class="aero-hint">Setas navegam · OK seleciona · Voltar fecha</span>
+          <button class="fx aero-close" data-act="close-menu" aria-label="Fechar"><span>✕</span></button>
+        </div>
+        <div class="aero-tabs">${TABS.map((t) => `<button class="fx aero-tab" data-tab="${t.id}">${t.name}</button>`).join('')}</div>
+        <div class="aero-body"><div class="aero-panel"></div></div>`;
+      document.body.appendChild(m);
+      this.menu = m;
+      this.panel = $('.aero-panel', m);
+    },
+
+    openMenu(tab) {
+      if (this.mode === 'controls') this.exitControls();
+      this.mode = 'menu';
+      this.menu.hidden = false;
+      document.body.classList.add('menu-open');
+      requestAnimationFrame(() => this.menu.classList.add('in'));
+      AV.Sound.open();
+      this.setTab(tab || this.tab, true);
+    },
+
+    closeMenu() {
+      this.mode = 'view';
+      this.menu.classList.remove('in');
+      document.body.classList.remove('menu-open');
+      setTimeout(() => { if (this.mode !== 'menu') this.menu.hidden = true; }, 200);
+      this._clearFocus();
+      AV.Sound.close();
+      this.wake();
+    },
+
+    setTab(id, focusFirst) {
+      this.tab = id;
+      for (const t of $$('.aero-tab', this.menu)) t.classList.toggle('on', t.dataset.tab === id);
+      const P = this.panel;
+      if (id === 'visuais') P.innerHTML = this._panelVisuals();
+      else if (id === 'skins') P.innerHTML = this._panelSkins();
+      else if (id === 'opcoes') P.innerHTML = this._panelOptions();
+      else P.innerHTML = this._panelAbout();
+      P.scrollTop = 0;
+      if (id === 'visuais') {
+        this.refreshVis(this.app.director.cur.preset, false);
+        this._startThumbs();
+      }
+      if (focusFirst) {
+        const first = $('.on[data-act]', P) || $('.fx', P);
+        this._markFocus($(`.aero-tab[data-tab="${id}"]`, this.menu), false);
+        if (first && id !== 'sobre') this._markFocus(first, false);
+      }
+    },
+
+    _optRow(opt) {
+      return `<button class="fx opt-row" data-opt="${opt.key}"><span class="opt-label">${esc(opt.label)}</span>
+        <span class="opt-val"><i class="arr">${AV.ICONS.left}</i><b>${esc(AV.Settings.labelOf(opt))}</b><i class="arr">${AV.ICONS.right}</i></span></button>`;
+    },
+
+    _panelVisuals() {
+      const autoOpt = AV.OPTIONS.find((o) => o.key === 'auto');
+      let h = `<div class="quick-row">${this._optRow(autoOpt)}</div>`;
+      for (const pack of AV.PACKS) {
+        const ps = AV.PRESETS.filter((p) => p.pack === pack.id);
+        if (!ps.length) continue;
+        h += `<h3 class="pack-h">${esc(pack.name)}</h3><div class="card-grid">`;
+        for (const p of ps) {
+          const img = this.thumbs[p.id] ? `<img src="${this.thumbs[p.id]}" alt="">` : '<span class="thumb-wait"></span>';
+          h += `<button class="fx vis-card" data-act="set-preset:${p.id}"><span class="thumb" data-thumb="${p.id}">${img}</span><span class="vc-name">${esc(p.name)}</span></button>`;
+        }
+        h += '</div>';
+      }
+      return h;
+    },
+
+    _panelSkins() {
+      const cur = AV.Settings.values.skin;
+      return `<div class="card-grid skins">${AV.SKINS.map((s) => `
+        <button class="fx skin-card ${s.id === cur ? 'on' : ''}" data-act="set-skin:${s.id}">
+          <span class="sk-prev sk-${s.id}"><i></i><i></i><i></i></span>
+          <span class="vc-name">${esc(s.name)}</span><span class="sk-desc">${esc(s.desc)}</span>
+        </button>`).join('')}</div>`;
+    },
+
+    _panelOptions() {
+      return `<div class="opt-list">${AV.OPTIONS.map((o) => this._optRow(o)).join('')}</div>`;
+    },
+
+    _panelAbout() {
+      const src = AV.NowPlaying.source === 'demo'
+        ? 'No computador, o "Tocando agora" é uma demonstração com músicas inventadas. Na TV, ele vai mostrar o que estiver tocando no Spotify.'
+        : 'Lendo o que está tocando na TV.';
+      return `<div class="about">
+        <div class="about-head">${AV.LOGO}<div><div class="about-name">AeroVis <sup>Y2K</sup></div><div class="about-ver">Versão 0.1 · protótipo pra PC</div></div></div>
+        <p>Visualizações no espírito dos players de música do começo dos anos 2000, feitas pra deixar rodando na TV enquanto a música toca.</p>
+        <p class="about-src">${esc(src)}</p>
+        <table class="keys">
+          <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Visual anterior / próximo</td></tr>
+          <tr><td><kbd>Enter</kbd> ou <kbd>M</kbd></td><td>Abre este menu</td></tr>
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Mostra os controles da skin</td></tr>
+          <tr><td><kbd>Espaço</kbd></td><td>Tocar / pausar</td></tr>
+          <tr><td><kbd>N</kbd> <kbd>P</kbd></td><td>Próxima / faixa anterior</td></tr>
+          <tr><td><kbd>A</kbd></td><td>Liga/desliga Alquimia (troca sozinho)</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Troca de skin</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Esconde tudo (só o visual)</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Tela cheia do navegador</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Voltar / fechar</td></tr>
+        </table>
+      </div>`;
+    },
+
+    _startThumbs() {
+      if (this.thumbsStarted) return;
+      this.thumbsStarted = true;
+      AV.Thumbs.generate((id, url) => {
+        this.thumbs[id] = url;
+        const slot = $(`[data-thumb="${id}"]`, this.menu);
+        if (slot) slot.innerHTML = `<img src="${url}" alt="">`;
+      });
+    },
+
+    // ---------- controles da skin ----------
+    enterControls() {
+      const start = $('[data-act="play"]', this.skinEl);
+      if (!start) return;
+      this.mode = 'controls';
+      document.body.classList.add('controls');
+      this.wake();
+      this._markFocus(start, false);
+      this._bumpControls();
+    },
+
+    exitControls() {
+      this.mode = 'view';
+      document.body.classList.remove('controls');
+      clearTimeout(this.controlsTimer);
+      this._clearFocus();
+    },
+
+    _bumpControls() {
+      clearTimeout(this.controlsTimer);
+      this.controlsTimer = setTimeout(() => { if (this.mode === 'controls') this.exitControls(); }, 9000);
+    },
+
+    // ---------- foco e navegação espacial ----------
+    _scope() {
+      if (this.mode === 'menu') return this.menu;
+      return this.skinEl;
+    },
+
+    _focusables() {
+      return $$('.fx', this._scope()).filter((el) => {
+        if (el.disabled) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && el.offsetParent !== null;
+      });
+    },
+
+    _markFocus(el, sound = true) {
+      if (!el) return;
+      if (this.focusEl) this.focusEl.classList.remove('focus');
+      this.focusEl = el;
+      el.classList.add('focus');
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (sound) AV.Sound.move();
+      if (this.mode === 'menu' && el.classList.contains('aero-tab') && el.dataset.tab !== this.tab) {
+        this.setTab(el.dataset.tab, false);
+      }
+    },
+
+    _clearFocus() {
+      if (this.focusEl) this.focusEl.classList.remove('focus');
+      this.focusEl = null;
+    },
+
+    move(dir) {
+      const list = this._focusables();
+      if (!list.length) return;
+      const cur = this.focusEl && list.includes(this.focusEl) ? this.focusEl : null;
+      if (!cur) { this._markFocus(list[0]); return; }
+      const a = cur.getBoundingClientRect();
+      const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+      let best = null, bestScore = Infinity;
+      for (const el of list) {
+        if (el === cur) continue;
+        const b = el.getBoundingClientRect();
+        const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+        const dx = bx - ax, dy = by - ay;
+        let main, cross;
+        if (dir === 'left') { if (b.right > a.left + 1 && dx > -4) continue; main = -dx; cross = Math.abs(dy); }
+        else if (dir === 'right') { if (b.left < a.right - 1 && dx < 4) continue; main = dx; cross = Math.abs(dy); }
+        else if (dir === 'up') { if (b.bottom > a.top + 1 && dy > -4) continue; main = -dy; cross = Math.abs(dx); }
+        else { if (b.top < a.bottom - 1 && dy < 4) continue; main = dy; cross = Math.abs(dx); }
+        if (main <= 0) continue;
+        const score = main + cross * 2.2;
+        if (score < bestScore) { bestScore = score; best = el; }
+      }
+      if (best && this.mode === 'menu') {
+        const inPanel = (el) => this.panel.contains(el);
+        const isTab = (el) => el.classList.contains('aero-tab');
+        // subindo do conteúdo pras abas: cai na aba atual, sem trocar de aba
+        if (isTab(best) && inPanel(cur)) best = $('.aero-tab.on', this.menu) || best;
+        // descendo das abas pro conteúdo: cai no item selecionado (ou no primeiro)
+        else if (inPanel(best) && !inPanel(cur)) best = $('.on[data-act]', this.panel) || $('.fx', this.panel) || best;
+      }
+      if (best) this._markFocus(best);
+    },
+
+    activate(el, fromMouse = false) {
+      if (!el) return;
+      if (el.dataset.tab) {
+        this.setTab(el.dataset.tab, !fromMouse);
+        AV.Sound.select();
+        return;
+      }
+      if (el.dataset.opt) {
+        const opt = AV.OPTIONS.find((o) => o.key === el.dataset.opt);
+        AV.Settings.cycle(opt, 1);
+        AV.Sound.select();
+        return;
+      }
+      const act = el.dataset.act;
+      if (!act) return;
+      AV.Sound.select();
+      this.app.action(act);
+    },
+
+    onKey(e) {
+      const k = e.key;
+      const back = k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack';
+      const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+      const ok = k === 'Enter' || k === 'Select' || k === 'NumpadEnter';
+      this.wake();
+
+      if (this.mode === 'menu') {
+        if (back || k === 'm' || k === 'M') { this.closeMenu(); return true; }
+        if (dirs[k]) {
+          const f = this.focusEl;
+          if (f && f.dataset.opt && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+            AV.Settings.cycle(AV.OPTIONS.find((o) => o.key === f.dataset.opt), k === 'ArrowLeft' ? -1 : 1);
+            AV.Sound.move();
+          } else this.move(dirs[k]);
+          return true;
+        }
+        if (ok) { this.activate(this.focusEl); return true; }
+        return false;
+      }
+
+      if (this.mode === 'controls') {
+        this._bumpControls();
+        if (back) { this.exitControls(); return true; }
+        if (dirs[k]) { this.move(dirs[k]); return true; }
+        if (ok) { this.activate(this.focusEl); return true; }
+      }
+
+      if (this.mode === 'view') {
+        if (k === 'ArrowLeft') { this.app.action('vis-prev'); return true; }
+        if (k === 'ArrowRight') { this.app.action('vis-next'); return true; }
+        if (k === 'ArrowUp' || k === 'ArrowDown') { this.enterControls(); return true; }
+        if (ok || k === 'm' || k === 'M' || k === 'ContextMenu') { this.openMenu(); return true; }
+        if (back && document.body.classList.contains('clean')) { this.app.action('clean'); return true; }
+      }
+
+      // atalhos que valem fora do menu
+      switch (k) {
+        case ' ': case 'MediaPlayPause': case 'k': this.app.action('play'); return true;
+        case 'MediaTrackNext': case 'n': case 'N': this.app.action('next'); return true;
+        case 'MediaTrackPrevious': case 'p': case 'P': this.app.action('prev'); return true;
+        case 'MediaStop': this.app.action('stop'); return true;
+        case 'a': case 'A': this.app.action('shuffle'); return true;
+        case 's': case 'S': this.app.action('skin-next'); return true;
+        case 'h': case 'H': this.app.action('clean'); return true;
+        case 'f': case 'F': this.app.action('fullscreen'); return true;
+        default: return false;
+      }
+    },
+  };
+
+  /* Miniaturas dos visuais, renderizadas num canvas escondido. */
+  const Thumbs = {
+    generate(cb) {
+      let eng;
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 144;
+      try { eng = new AV.Engine(c, { preserve: true }); } catch (e) { return; }
+      eng.setResolution(256, 144);
+      const list = AV.PRESETS.slice();
+      const next = () => {
+        const p = list.shift();
+        if (!p) { const lose = eng.gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); return; }
+        eng.clear();
+        const sig = new AV.Signal();
+        const dir = new AV.Director();
+        dir.set(p, true);
+        const dt = 1 / 60;
+        let t = 0;
+        for (let i = 0; i < 200; i++) {
+          t += dt;
+          sig.update(dt, 1);
+          sig.dt = dt;
+          eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3 });
+        }
+        cb(p.id, c.toDataURL('image/jpeg', 0.85));
+        setTimeout(next, 16);
+      };
+      setTimeout(next, 50);
+    },
+  };
+
+  AV.UI = UI;
+  AV.Thumbs = Thumbs;
+})(window.AV = window.AV || {});
