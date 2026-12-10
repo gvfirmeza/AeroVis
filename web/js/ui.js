@@ -72,6 +72,7 @@
       this.screenEl.appendChild(this.app.canvas);
       this.screenEl.appendChild(this.overlay);
       document.body.dataset.skin = skin.id;
+      if (AV.Wallpaper) AV.Wallpaper.apply($('.desk-hill', this.skinEl));
       this._fillVisLists();
       this.refreshNow(AV.NowPlaying.state, false);
       if (this.app.director.cur) this.refreshVis(this.app.director.cur.preset, false);
@@ -158,7 +159,12 @@
       const c = $('#clock');
       if (AV.Settings.values.clock) {
         const d = new Date();
-        c.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        if (c.dataset.hm !== hm) {
+          c.dataset.hm = hm;
+          const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+          c.innerHTML = `<span class="clk-time">${hm}</span><span class="clk-date">${esc(dia)}</span>`;
+        }
         c.hidden = false;
       } else c.hidden = true;
     },
@@ -486,11 +492,13 @@
         dir.set(p, true);
         const dt = 1 / 60;
         let t = 0;
-        for (let i = 0; i < 200; i++) {
+        for (let i = 0; i < 420; i++) {
           t += dt;
           sig.update(dt, 1);
           sig.dt = dt;
-          eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3 });
+          const pm = dir.palette(t);
+          eng.setPaletteData(dir.palB);
+          eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3, palMix: pm });
         }
         cb(p.id, c.toDataURL('image/jpeg', 0.85));
         setTimeout(next, 16);

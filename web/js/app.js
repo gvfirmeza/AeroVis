@@ -125,7 +125,14 @@
       AV.UI.tick(dt);
 
       const pal = AV.PALETTES.find((p) => p.id === V.palette) || AV.PALETTES[0];
-      if (pal.stops) this.engine.setPalette(pal.id, pal.stops);
+      let palMix;
+      if (pal.stops) {
+        this.engine.setPalette(pal.id, pal.stops);
+        palMix = 0.9;
+      } else {
+        palMix = this.director.palette(this.t);
+        this.engine.setPaletteData(this.director.palB);
+      }
       const t = this.t;
       const sig = this.signal;
       this.engine.render(
@@ -134,7 +141,7 @@
         (g, asp) => this.director.draw(g, asp, sig, t, 1),
         {
           pixel: V.pixel,
-          palMix: pal.stops ? 0.88 : 0,
+          palMix,
           scan: V.scan ? 1 : 0,
           dither: V.dither,
           vignette: V.vignette ? 0.35 : 0,

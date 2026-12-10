@@ -23,16 +23,19 @@ Abra `web/index.html` no Chrome ou no Edge (dois cliques no arquivo já funciona
 
 No PC, o "Tocando agora" usa músicas inventadas de demonstração.
 
+**Papel de parede da Luna:** o fundo (colina verde e céu azul) é pintado pelo próprio app. Pra usar uma imagem sua, inclusive o papel de parede original do XP, salve como `web/img/papel-de-parede.jpg`, que ele é usado no lugar.
+
 ## Estrutura
 
 ```
 web/            o app (HTML/CSS/JS puro, sem build). É isso que vai dentro do APK
   js/engine.js    WebGL2: feedback (warp) + formas + composição retrô
-  js/presets.js   camadas e os 16 visuais
+  js/presets.js   camadas, paletas e os 17 visuais
   js/director.js  transição entre visuais e modo Alquimia
   js/signal.js    "música falsa" que dá ritmo às ondas
   js/ui.js        menu, skins, navegação por setas (controle da TV)
-  js/skins.js     as 4 skins (Tela Cheia, Luna, Compacta, Vidro)
+  js/skins.js     as 2 skins (Tela Cheia e Luna)
+  js/wallpaper.js papel de parede da Luna (colina e céu pintados no canvas)
 tools/          página pra testar os visuais isolados
 docs/           pesquisa e plano
 ```

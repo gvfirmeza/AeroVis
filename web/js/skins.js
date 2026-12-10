@@ -61,10 +61,10 @@
     {
       id: 'luna',
       name: 'Luna',
-      desc: 'Janela azul brilhante da era XP, com painel de tarefas e lista de visuais.',
+      desc: 'Janela azul da era XP sobre a colina verde, com bolhas de vidro subindo no fundo.',
       html: `
 <div class="skin skin-luna">
-  <div class="desk-hill"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+  <div class="desk-hill"><i class="glare"></i><i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i><i class="bubble b4"></i><i class="bubble b5"></i><i class="bubble b6"></i><i class="bubble b7"></i></div>
   <div class="luna-win">
     <div class="luna-title">
       ${LOGO}<span class="luna-ttext">AeroVis</span>
@@ -104,79 +104,6 @@
       <div class="seek luna-seek"><i data-bind="seek"></i></div>
       <span class="vol">${ICONS.vol}<span class="vol-track"><i></i></span></span>
       ${btn('menu', 'menu', 'round sm', 'Menu')}
-    </div>
-  </div>
-</div>`,
-    },
-    {
-      id: 'compacta',
-      name: 'Compacta',
-      desc: 'O playerzinho prateado flutuando no escuro. Pura nostalgia.',
-      html: `
-<div class="skin skin-compacta">
-  <div class="cmp">
-    <div class="cmp-top">
-      ${btn('vis-prev', 'left', 'round xs', 'Visual anterior')}
-      ${btn('shuffle', 'shuffle', 'round xs', 'Alquimia')}
-      ${btn('vis-next', 'right', 'round xs', 'Próximo visual')}
-      ${btn('menu', 'menu', 'round xs', 'Menu')}
-    </div>
-    <div class="cmp-glass"><div class="screen cmp-screen"></div></div>
-    <div class="cmp-lcd lcd"><span class="lcd-status" data-bind="status"></span><span class="lcd-marquee" data-bind="marquee"></span><span class="lcd-time" data-bind="time"></span></div>
-    <div class="seek cmp-seek"><i data-bind="seek"></i></div>
-    <div class="cmp-ctrl">
-      ${playBtn('orb')}
-      ${btn('stop', 'stop', 'round sm', 'Parar')}
-      ${btn('prev', 'prev', 'round sm', 'Faixa anterior')}
-      ${btn('next', 'next', 'round sm', 'Próxima faixa')}
-      <span class="vol">${ICONS.vol}<span class="vol-track"><i></i></span></span>
-    </div>
-  </div>
-</div>`,
-    },
-    {
-      id: 'vidro',
-      name: 'Vidro',
-      desc: 'Preto translúcido com orbe azul, no clima Vista/7.',
-      html: `
-<div class="skin skin-vidro">
-  <div class="g-win">
-    <div class="g-top">
-      <span class="g-logo">${LOGO}</span>
-      <button class="fx g-tab on" data-act="noop">Tocando Agora</button>
-      <button class="fx g-tab" data-act="tab:visuais">Visualizações</button>
-      <button class="fx g-tab" data-act="tab:skins">Skins</button>
-      <button class="fx g-tab" data-act="tab:opcoes">Opções</button>
-      <button class="fx g-tab" data-act="tab:sobre">Sobre</button>
-    </div>
-    <div class="g-body">
-      <div class="screen g-screen"></div>
-      <aside class="g-side">
-        <div class="g-art" data-bind="art"></div>
-        <div class="g-title" data-bind="title"></div>
-        <div class="g-artist" data-bind="artist"></div>
-        <div class="g-list-head">Visualizações</div>
-        <div class="vis-list" data-list="presets"></div>
-      </aside>
-    </div>
-    <div class="g-bottom">
-      <span class="g-time" data-bind="time"></span>
-      <div class="g-ctrl">
-        ${btn('shuffle', 'shuffle', 'gbtn', 'Alquimia')}
-        ${btn('stop', 'stop', 'gbtn', 'Parar')}
-        <span class="g-skip">
-          ${btn('prev', 'prev', 'gbtn skip-l', 'Faixa anterior')}
-          ${playBtn('orb glow')}
-          ${btn('next', 'next', 'gbtn skip-r', 'Próxima faixa')}
-        </span>
-        <span class="vol">${ICONS.vol}<span class="vol-track"><i></i></span></span>
-      </div>
-      <div class="g-right">
-        ${btn('vis-prev', 'left', 'gbtn', 'Visual anterior')}
-        ${btn('vis-next', 'right', 'gbtn', 'Próximo visual')}
-        ${btn('menu', 'menu', 'gbtn', 'Menu')}
-      </div>
-      <div class="seek g-seek"><i data-bind="seek"></i></div>
     </div>
   </div>
 </div>`,

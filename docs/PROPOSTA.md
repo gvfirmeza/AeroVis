@@ -163,8 +163,8 @@ Abas no estilo WMP: **Tocando Agora · Visualizações · Skins · Opções**
 
 | Fase | Entrega | Status |
 |---|---|---|
-| **1. Protótipo no PC** | Engine WebGL2 (feedback/warp/retrô), 16 visuais, modo Alquimia, 4 skins, menu Aero navegável por setas, "Tocando agora" de demonstração | ✅ feito, aguardando validação |
-| **2. Ajuste fino** | Calibrar visuais com as referências que você mandar, novos presets, sons | depois do seu feedback |
+| **1. Protótipo no PC** | Engine WebGL2 (feedback/warp/retrô), visuais, modo Alquimia, skins, menu Aero navegável por setas, "Tocando agora" de demonstração | ✅ feito |
+| **2. Ajuste fino** | Visuais refeitos com base nos prints da wiki (Battery/Ambience): tela sempre cheia, um matiz por vez mudando devagar, fumaça/raios/túneis. Só skins Tela Cheia e Luna (com colina e bolhas), relógio de vidro | 🔄 rodada 2 feita, aguardando validação |
 | **3. App Android TV** | Shell Kotlin + WebView carregando `web/`, tecla Voltar, tela sempre ligada, APK pra instalar por ADB | próximo |
 | **4. Spotify** | `NotificationListenerService` lendo a sessão de mídia (título, artista, capa) e mandando play/pause/próxima | próximo |
 | **5. Protetor de tela** | `DreamService` pra virar o screensaver da Google TV (ativado por ADB) | depois |
@@ -172,11 +172,12 @@ Abas no estilo WMP: **Tocando Agora · Visualizações · Skins · Opções**
 ## 8. Riscos e o que preciso de você
 
 - **Áudio na TCL** (maior risco): só testando na TV. Por isso a Fase 0 vem primeiro.
-- **Referência visual**: daqui do ambiente eu **não consegui abrir** os links (Reddit, Neocities, Google Sites, Betanews estão bloqueados pela rede da sessão). A fidelidade depende de referência boa: mande **prints ou links de vídeos** dos presets que você mais curtia, ou libere esses sites no ambiente.
+- **Referência visual**: os prints dos 26 presets do Battery, dos 13 do Ambience e do Alchemy vieram da wiki [wmpvis.fandom.com](https://wmpvis.fandom.com/wiki/Battery). Vídeo do YouTube não abre daqui (rede da sessão); se precisar, mande prints ou frames.
 - **Nome do app**: não pode ser "Windows Media Player". Sugestões: *AeroVis*, *Luna Waves*, *Visualizações XP*, *MediaGlow*, *Y2Wave*.
 - **Como você instala app na TV hoje** (ADB pelo PC? app Downloader?): define como eu te entrego o APK.
 
 ### Fontes
+- WMP Visualizations Wiki: [Battery](https://wmpvis.fandom.com/wiki/Battery), [Ambience](https://wmpvis.fandom.com/wiki/Ambience), [Alchemy](https://wmpvis.fandom.com/wiki/Alchemy) (galerias com print de cada preset)
 - Microsoft, WMP SDK: [User Overview](https://learn.microsoft.com/ru-ru/windows/win32/wmp/user-overview), [Presets](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/wmp/presets), [Custom Visualizations](https://learn.microsoft.com/en-us/windows/win32/wmp/windows-media-player-custom-visualizations)
 - [Ambience e Musical Colors removidos depois do WMP 10](https://learn.microsoft.com/en-us/answers/a/12407355) · [Musical Colors: "Colors In Motion"](https://wmpvis.fandom.com/wiki/File:Musical_Colors_(Colors_In_Motion).png) · [Bug Wine: Battery padrão no WMP9](https://www.winehq.org/pipermail/wine-bugs/2007-October/073932.html)
 - Android: [Visualizer API](https://developer.android.com/reference/kotlin/android/media/audiofx/Visualizer) · [AudioPlaybackCapture](https://developer.android.com/media/platform/av-capture) · [Esper: sessão 0 depreciada mas ainda presente](https://www.esper.io/blog/android-equalizer-apps-inconsistent)

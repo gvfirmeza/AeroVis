@@ -25,8 +25,25 @@ uniform float uTime;
 uniform float uZoom, uRot, uSwirl, uRipAmp, uRipFreq, uRipSpeed;
 uniform float uDecay, uHue, uBlur, uMirror, uHole, uNoise, uEdge, uFade;
 uniform float uWaveX, uWaveY;
+uniform float uFlow, uFlowScale, uFlowSpeed;
+uniform float uSoft, uEdgeGlow, uEdgeWidth, uFog, uFogScale, uFogSpeed, uCore, uCoreSize, uCoreRays;
 uniform vec2 uDrift, uCenter;
 uniform vec3 uTint;
+
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), u.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// campo de fluxo suave: deforma a imagem como fumaça/tinta
+vec2 flow(vec2 p) {
+  float t = uTime * uFlowSpeed;
+  vec2 q = p * uFlowScale;
+  return vec2(
+    vn(q + vec2(t, 1.7)) + 0.5 * vn(q * 2.03 + vec2(-t * 1.3, 9.2)),
+    vn(q + vec2(5.2, -t)) + 0.5 * vn(q * 2.03 + vec2(3.1, t * 1.1))) - 0.75;
+}
 
 vec3 hueRot(vec3 c, float a) {
   const vec3 k = vec3(0.57735);
@@ -59,17 +76,46 @@ void main() {
   p += uNoise * 0.01 * vec2(
     sin(p.y * 9.0 + uTime * 1.3) + 0.5 * sin(p.y * 23.0 - uTime * 0.7),
     cos(p.x * 8.0 - uTime * 1.1) + 0.5 * cos(p.x * 19.0 + uTime * 0.9));
-  p.x += uWaveX * sin(p.y * 11.0 + uTime * 2.0);
-  p.y += uWaveY * sin(p.x * 9.0 + uTime * 1.7);
+  if (uFlow > 0.0) p += uFlow * 0.01 * flow(p);
+  p.x += uWaveX * sin(p.y * 7.0 + uTime * 0.9);
+  p.y += uWaveY * sin(p.x * 6.0 + uTime * 0.7);
   vec2 uv = p / vec2(asp, 1.0) + uCenter - uDrift;
   vec4 c;
-  if (uBlur > 0.001) {
+  if (abs(uBlur) > 0.001) {
     vec2 d = (uv - uCenter) * uBlur * 0.05;
     c = (samp(uv) + samp(uv - d) + samp(uv - d * 2.0) + samp(uv - d * 3.0)) * 0.25;
   } else {
     c = samp(uv);
   }
+  // suaviza (difusão): o rastro vira fumaça/aquarela em vez de linha dura
+  if (uSoft > 0.0) {
+    vec2 px = 1.5 / uRes;
+    vec3 nb = (samp(uv + vec2(px.x, 0.0)).rgb + samp(uv - vec2(px.x, 0.0)).rgb +
+               samp(uv + vec2(0.0, px.y)).rgb + samp(uv - vec2(0.0, px.y)).rgb) * 0.25;
+    c.rgb = mix(c.rgb, nb, uSoft);
+  }
   vec3 col = c.rgb * uDecay * uTint;
+  // fontes de luz contínuas, que o warp arrasta e enchem a tela
+  vec2 q = (vUv - uCenter) * vec2(asp, 1.0);
+  float rq = length(q);
+  vec2 dirq = q / max(rq, 1e-4);
+  float inj = 0.0;
+  if (uEdgeGlow > 0.0) {
+    float e = smoothstep(0.5 - uEdgeWidth, 0.6, rq);
+    float m = vn(dirq * 2.5 + vec2(uTime * 0.11, uTime * 0.37));
+    inj += uEdgeGlow * e * (0.08 + 0.92 * m * m);
+  }
+  if (uCore > 0.0) {
+    float cr = 1.0 - smoothstep(0.0, uCoreSize, rq);
+    float rays = vn(dirq * uCoreRays + vec2(uTime * 0.17, -uTime * 0.11));
+    inj += uCore * cr * (0.06 + 0.94 * rays * rays * rays);
+  }
+  if (uFog > 0.0) {
+    vec2 fq = q * uFogScale + uTime * uFogSpeed * vec2(0.7, -0.4);
+    float n = vn(fq) * 0.6 + vn(fq * 2.13 + 3.7) * 0.3 + vn(fq * 4.37 - 1.1) * 0.1;
+    inj += uFog * smoothstep(0.38, 0.85, n);
+  }
+  col += inj;
   if (abs(uHue) > 0.00001) col = hueRot(col, uHue);
   col -= uFade;
   if (uHole > 0.0) {
@@ -123,7 +169,7 @@ void main() {
     c = texture(uTex, uv).rgb;
   }
   if (uPalMix > 0.0) {
-    float l = clamp(dot(c, vec3(0.299, 0.587, 0.114)) * 1.2, 0.0, 1.0);
+    float l = clamp(max(max(c.r, c.g), c.b) * 0.65 + dot(c, vec3(0.299, 0.587, 0.114)) * 0.45, 0.0, 1.0);
     vec3 pc = texture(uPal, vec2(l, 0.5)).rgb;
     c = mix(c, pc, uPalMix);
   }
@@ -372,6 +418,14 @@ void main() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     }
 
+    /* paleta já calculada (256 cores RGBA), atualizada a cada frame */
+    setPaletteData(data) {
+      this.paletteKey = null;
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.palTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    }
+
     /* w: parâmetros de warp já ajustados pro dt; draw(geo) preenche a geometria; post: efeitos */
     render(time, w, drawFn, post) {
       const gl = this.gl;
@@ -406,6 +460,18 @@ void main() {
       gl.uniform1f(u.uFade, w.fade);
       gl.uniform1f(u.uWaveX, w.waveX);
       gl.uniform1f(u.uWaveY, w.waveY);
+      gl.uniform1f(u.uFlow, w.flow);
+      gl.uniform1f(u.uFlowScale, w.flowScale);
+      gl.uniform1f(u.uFlowSpeed, w.flowSpeed);
+      gl.uniform1f(u.uSoft, w.soft || 0);
+      gl.uniform1f(u.uEdgeGlow, w.edgeGlow || 0);
+      gl.uniform1f(u.uEdgeWidth, w.edgeWidth || 0.3);
+      gl.uniform1f(u.uFog, w.fog || 0);
+      gl.uniform1f(u.uFogScale, w.fogScale || 2.5);
+      gl.uniform1f(u.uFogSpeed, w.fogSpeed || 0.04);
+      gl.uniform1f(u.uCore, w.core || 0);
+      gl.uniform1f(u.uCoreSize, w.coreSize || 0.25);
+      gl.uniform1f(u.uCoreRays, w.coreRays || 4);
       gl.uniform2f(u.uDrift, w.driftX, w.driftY);
       gl.uniform2f(u.uCenter, 0.5 + w.cx, 0.5 + w.cy);
       gl.uniform3f(u.uTint, w.tint[0], w.tint[1], w.tint[2]);

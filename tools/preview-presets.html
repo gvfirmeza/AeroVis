@@ -14,7 +14,8 @@ dir.set(q.get('p') || 'supernova', true);
 const secs = +(q.get('s') || 6); const dt = 1 / 60; let t = 0;
 for (let i = 0; i < secs * 60; i++) {
   t += dt; sig.update(dt, 1); sig.dt = dt; dir.update(dt, { auto: false });
-  eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3 });
+  const pm = dir.palette(t); eng.setPaletteData(dir.palB);
+  eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3, palMix: pm });
 }
 window.DONE = true;
 </script></body></html>

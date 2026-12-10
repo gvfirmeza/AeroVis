@@ -8,7 +8,7 @@
     { key: 'interval', label: 'Trocar a cada', choices: [[15, '15 segundos'], [30, '30 segundos'], [60, '1 minuto'], [120, '2 minutos'], [300, '5 minutos']], def: 30 },
     { key: 'speed', label: 'Velocidade', choices: [[0.5, 'Bem lenta'], [0.75, 'Lenta'], [1, 'Normal'], [1.25, 'Rápida'], [1.6, 'Turbo']], def: 1 },
     { key: 'intensity', label: 'Intensidade das ondas', choices: [[0.6, 'Suave'], [1, 'Normal'], [1.35, 'Forte']], def: 1 },
-    { key: 'palette', label: 'Paleta de cores', choices: () => AV.PALETTES.map((p) => [p.id, p.name]), def: 'original' },
+    { key: 'palette', label: 'Paleta de cores', choices: () => AV.PALETTES.map((p) => [p.id, p.name]), def: 'auto' },
     { key: 'res', label: 'Resolução interna', choices: [[180, 'Raiz (320p)'], [270, 'Clássica (480p)'], [360, 'Nítida (640p)'], [540, 'HD (960p)']], def: 270 },
     { key: 'pixel', label: 'Ampliação', choices: [[false, 'Suave'], [true, 'Pixelada']], def: false },
     { key: 'scan', label: 'Linhas de TV de tubo', type: 'toggle', def: false },
@@ -21,7 +21,7 @@
     { key: 'boot', label: 'Tela de abertura', type: 'toggle', def: true },
   ];
 
-  const KEY = 'aerovis.settings.v1';
+  const KEY = 'aerovis.settings.v2';
 
   const Settings = {
     values: {},

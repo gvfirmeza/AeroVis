@@ -6,7 +6,9 @@
   'use strict';
 
   const NUM_KEYS = ['zoom', 'zoomBeat', 'rot', 'rotWobble', 'swirl', 'ripAmp', 'ripFreq', 'ripSpeed',
-    'decay', 'hue', 'blur', 'hole', 'noise', 'fade', 'waveX', 'waveY', 'driftX', 'driftY', 'wander'];
+    'decay', 'hue', 'blur', 'hole', 'noise', 'fade', 'waveX', 'waveY', 'driftX', 'driftY', 'wander',
+    'flow', 'flowScale', 'flowSpeed', 'soft', 'edgeGlow', 'edgeWidth', 'fog', 'fogScale', 'fogSpeed',
+    'core', 'coreSize', 'coreRays'];
 
   function fullWarp(w) {
     return Object.assign({}, AV.WARP_DEFAULT, w);
@@ -27,6 +29,8 @@
       this.timer = 0;
       this.index = 0;
       this.onChange = null;
+      this.palA = new Uint8Array(256 * 4);
+      this.palB = new Uint8Array(256 * 4);
     }
 
     _instance(p) {
@@ -55,9 +59,9 @@
       const a = pool[Math.floor(Math.random() * pool.length)];
       if (Math.random() < 0.35) {
         // mistura: movimento de um, formas de outro
-        const others = this.list.filter((p) => p !== a && p.warp.decay > 0.5);
+        const others = this.list.filter((p) => p !== a);
         const b = others[Math.floor(Math.random() * others.length)];
-        if (a.warp.decay > 0.5 && b) {
+        if (b) {
           this.set({
             id: 'alq-' + a.id + '-' + b.id,
             name: a.name + ' × ' + b.name,
@@ -65,6 +69,7 @@
             hybrid: true,
             warp: b.warp,
             layers: a.layers,
+            pal: b.pal || a.pal,
           });
           return;
         }
@@ -118,12 +123,41 @@
         fade: w.fade * k,
         waveX: w.waveX * k,
         waveY: w.waveY * k,
+        flow: w.flow * k,
+        flowScale: w.flowScale,
+        flowSpeed: w.flowSpeed,
+        soft: 1 - Math.pow(1 - Math.min(0.95, w.soft), k),
+        edgeGlow: w.edgeGlow * k,
+        edgeWidth: w.edgeWidth,
+        fog: w.fog * k,
+        fogScale: w.fogScale,
+        fogSpeed: w.fogSpeed,
+        core: w.core * k,
+        coreSize: w.coreSize,
+        coreRays: w.coreRays,
         driftX: w.driftX * k,
         driftY: w.driftY * k,
         cx: Math.sin(t * 0.23) * w.wander,
         cy: Math.cos(t * 0.17) * w.wander,
         tint: w.tint.map((v) => Math.pow(v, k)),
       };
+    }
+
+    /* paleta do instante t, misturando a do preset anterior durante a transição.
+       Retorna quanto a paleta deve tingir a imagem (0 = cores originais). */
+    palette(t) {
+      const m = this.mix;
+      const A = this.prev ? this.prev.preset.pal : null;
+      const B = this.cur.preset.pal;
+      if (B) AV.buildPal(B, t, this.palB);
+      if (A) AV.buildPal(A, t, this.palA);
+      if (A && !B) this.palB.set(this.palA);
+      if (A && B && m < 1) {
+        const a = this.palA, b = this.palB;
+        for (let i = 0; i < b.length; i++) b[i] = a[i] + (b[i] - a[i]) * m;
+      }
+      if (!this.prev) return B ? 1 : 0;
+      return (A ? 1 - m : 0) + (B ? m : 0);
     }
 
     draw(g, asp, sig, t, intensity) {
