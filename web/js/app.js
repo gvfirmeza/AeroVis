@@ -100,8 +100,10 @@
         }
         case 'clean': document.body.classList.toggle('clean'); break;
         case 'fullscreen':
-          if (document.fullscreenElement) document.exitFullscreen();
-          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+          try {
+            const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+            if (r && r.catch) r.catch(() => {});
+          } catch (e) { /* bloqueado */ }
           break;
         default: break;
       }
