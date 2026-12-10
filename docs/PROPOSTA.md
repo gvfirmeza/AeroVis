@@ -165,8 +165,8 @@ Abas no estilo WMP: **Tocando Agora · Visualizações · Skins · Opções**
 |---|---|---|
 | **1. Protótipo no PC** | Engine WebGL2 (feedback/warp/retrô), visuais, modo Alquimia, skins, menu Aero navegável por setas, "Tocando agora" de demonstração | ✅ feito |
 | **2. Ajuste fino** | Visuais refeitos com base nos prints da wiki (Battery/Ambience): tela sempre cheia, um matiz por vez mudando devagar, fumaça/raios/túneis. Só skins Tela Cheia e Luna (com colina e céu), relógio na fonte do XP | ✅ feito |
-| **3. App Android TV** | Shell Kotlin + WebView carregando `web/`, tecla Voltar, tela sempre ligada, APK pra instalar por ADB | 🔄 APK pronto, falta testar na TV |
-| **4. Spotify** | `NotificationListenerService` lendo a sessão de mídia (título, artista, capa) e mandando play/pause/próxima | 🔄 no mesmo APK, falta testar na TV |
+| **3. App Android TV** | Shell Kotlin + WebView carregando `web/`, tecla Voltar, tela sempre ligada, APK pra instalar por ADB | ✅ testado na TV |
+| **4. Spotify** | `NotificationListenerService` lendo a sessão de mídia (título, artista, capa) e mandando play/pause/próxima | ✅ testado na TV |
 | **5. Protetor de tela** | `DreamService` pra virar o screensaver da Google TV (ativado por ADB) | 🔄 no mesmo APK, experimental |
 
 ## 8. Riscos e o que preciso de você
