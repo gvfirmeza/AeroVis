@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AeroVis</title>
-  <meta name="claude:search" content="Full-screen music visualizer in the style of early-2000s media players, with waves, tunnels and psychedelic auras that run by themselves like a screensaver. It has Y2K and Frutiger Aero skins (an XP-style blue window over a green hill and blue sky, or just the full-screen visual), a glass menu you drive with the arrow keys and a now-playing panel. Reminiscent of classic media player visualizers and old screensavers.">
+  <meta name="claude:search" content="Full-screen music visualizer in the style of early-2000s media players, with waves, tunnels and psychedelic auras that run by themselves like a screensaver. Its skins restyle the interface: a glossy Frutiger Aero / XP-era glass menu, or a neon-green translucent 3D look inspired by the first Xbox dashboard. Driven with the arrow keys, with a now-playing panel. Reminiscent of classic media player visualizers and old screensavers.">
   <link rel="stylesheet" href="css/aero.css">
 </head>
-<body data-skin="luna">
+<body data-skin="aero">
+  <script>
+    // apply the saved skin before anything shows, so the splash screen matches it
+    try { document.body.dataset.skin = JSON.parse(localStorage.getItem('aerovis.settings.v3') || '{}').skin || 'aero'; } catch (e) { /* no storage */ }
+  </script>
   <div id="stage"></div>
 
   <!-- sits on top of the visual, inside the current skin's .screen -->
@@ -49,7 +53,6 @@
   <script src="js/spotify.js"></script>
   <script src="js/nowplaying.js"></script>
   <script src="js/sound.js"></script>
-  <script src="js/wallpaper.js"></script>
   <script src="js/skins.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>

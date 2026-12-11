@@ -30,17 +30,19 @@
     load() {
       const v = {};
       for (const o of OPTIONS) v[o.key] = o.def;
-      v.skin = 'full';
+      v.skin = 'aero';
       v.preset = 'supernova';
       try {
         let saved = localStorage.getItem(KEY);
         if (!saved && localStorage.getItem(OLD_KEY)) {
-          // v2 had Luna as the default skin: keep the other settings, start in Full Screen
+          // v2 had Luna as the default skin: keep the other settings, start in the default skin
           const old = JSON.parse(localStorage.getItem(OLD_KEY));
           delete old.skin;
           saved = JSON.stringify(old);
         }
         Object.assign(v, JSON.parse(saved || '{}'));
+        // skins that no longer exist (Luna, the old Full Screen id) fall back to Aero
+        if (AV.SKINS && !AV.SKINS.some((s) => s.id === v.skin)) v.skin = 'aero';
       } catch (e) { /* no localStorage */ }
       this.values = v;
       return v;

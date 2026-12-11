@@ -6,9 +6,9 @@
     init() {
       const S = AV.Settings;
       S.load();
-      // Android screensaver: just the visual, no splash, saved settings left untouched
+      // Android screensaver: no splash, saved settings left untouched
       if (/[?&]dream=1/.test(location.search)) {
-        Object.assign(S.values, { skin: 'full', boot: false });
+        S.values.boot = false;
         S.save = () => {};
         document.body.classList.add('dream');
       }
@@ -144,7 +144,8 @@
       AV.NowPlaying.tick(dt);
       AV.UI.tick(dt);
 
-      const pal = AV.PALETTES.find((p) => p.id === V.palette) || AV.PALETTES[0];
+      const forced = AV.UI.skin && AV.UI.skin.palette;
+      const pal = AV.PALETTES.find((p) => p.id === (forced || V.palette)) || AV.PALETTES[0];
       let palMix;
       if (pal.stops) {
         this.engine.setPalette(pal.id, pal.stops);

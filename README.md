@@ -1,12 +1,14 @@
 # AeroVis
 
-**A music visualizer in the style of early-2000s media players**, made to keep running on the TV while Spotify plays. Waves, smoke, tunnels and light rays slowly warp and shift color, like the Battery and Ambience visualizations from the Windows XP era. The interface follows the Y2K / Frutiger Aero look.
+**A music visualizer in the style of early-2000s media players**, made to keep running on the TV while Spotify plays. Waves, smoke, tunnels and light rays slowly warp and shift color, like the Battery and Ambience visualizations from the Windows XP era. The visualization always fills the screen; skins change the interface on top of it, from Y2K / Frutiger Aero glass to the neon green of the first Xbox dashboard.
 
 It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV it shows the song playing on Spotify and lets you control playback with the remote.
 
 **▶ [Try it in your browser](https://gvfirmeza.github.io/AeroVis/web/)**
 
-![Luna skin](docs/img/luna.jpg)
+![Aero skin](docs/img/aero.jpg)
+
+![Xbox skin](docs/img/xbox.jpg)
 
 ![Some of the visualizations](docs/img/visuals.jpg)
 
@@ -19,11 +21,11 @@ It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV 
   - **Aura:** Colors in Motion, Aurora, Bubble
 - **Alchemy mode:** switches visualizations by itself every so often, and sometimes blends two of them.
 - **Doesn't listen to the audio.** The visuals run on their own, slow and continuous, like a screensaver. No microphone or audio permission needed.
-- **2 skins:**
-  - **Full Screen:** just the visualization; the controls show up when you press a key.
-  - **Luna:** an XP-style blue window over a green hill.
+- **2 skins**, which restyle the controls, menu, clock, notices, font and sounds:
+  - **Aero** (default): glass and gloss, Frutiger Aero with an XP feel.
+  - **Xbox:** neon green, translucent and 3D, inspired by the first Xbox dashboard: a glowing orb, tilted panels, pod buttons and a green grid. The visualizations turn green while it's on.
 - **Now Playing:** track name, artist and album art from Spotify. On the TV it reads whatever music app is playing; on a PC, it reads your Spotify account once you connect it. With nothing playing, nothing is shown and the visuals just keep running.
-- **Glass menu you can drive with just the arrow keys**, built for a TV remote. Options include:
+- **A menu you can drive with just the arrow keys**, built for a TV remote. Options include:
   - speed and intensity;
   - color palette (automatic, or fixed: blue, aqua, pink, Zune orange, etc.);
   - internal resolution and chunky pixels;
@@ -31,9 +33,9 @@ It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV 
   - clock.
 - **TV screensaver** (experimental).
 
-![Menu](docs/img/menu.jpg)
+![Aero menu](docs/img/menu.jpg)
 
-![Full Screen skin](docs/img/fullscreen.jpg)
+![Xbox menu](docs/img/xbox-menu.jpg)
 
 ## Run it on a PC
 
@@ -62,8 +64,6 @@ The page can't see other tabs or apps, so it asks Spotify directly what your acc
 4. In AeroVis, open the menu → **Options** → **Spotify Client ID**, paste it, then choose **Spotify → Connect** and allow access.
 
 Play/pause/skip from AeroVis needs Spotify Premium; showing the track works on any account. If Spotify says the user isn't registered, add your Spotify e-mail under **User Management** in the app's dashboard.
-
-**Luna wallpaper:** the hill and sky are painted by the app itself. To use your own picture, save it as `web/img/wallpaper.jpg`.
 
 ## Install it on the TV (Google TV / Android TV)
 
@@ -167,8 +167,7 @@ web/              the app (plain HTML/CSS/JS, no build step); this is what goes 
   js/director.js    transitions between visualizations and Alchemy mode
   js/signal.js      synthetic signal that drives the waves
   js/ui.js          menu, skins and arrow-key navigation
-  js/skins.js       the Full Screen and Luna skins
-  js/wallpaper.js   Luna wallpaper, painted on a canvas
+  js/skins.js       the Aero and Xbox skins (their look lives in css/aero.css)
   js/nowplaying.js  Now Playing (Spotify account on a PC, media session on the TV)
   js/spotify.js     Spotify sign-in and "currently playing" polling for the PC
 android/          TV app: WebView, media session reader, screensaver
@@ -185,3 +184,5 @@ docs/             project research and plan
 ## Disclaimer
 
 Fan project, not affiliated with Microsoft. Windows, Windows XP and Windows Media Player are trademarks of Microsoft. The visuals, interface and images in this repository were made from scratch, inspired by the look of the era. No files, code or images from the original products are included.
+
+Xbox is a trademark of Microsoft. The Xbox skin is an homage to the look of the original console's dashboard, drawn entirely in CSS; it uses no logos or artwork from it. Its font is [Orbitron](https://github.com/theleagueof/orbitron), under the SIL Open Font License (`web/fonts/OFL-Orbitron.txt`).

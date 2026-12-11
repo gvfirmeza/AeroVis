@@ -1,5 +1,5 @@
 /*
- * Skins: Y2K-player style frames, drawn from scratch in HTML/CSS.
+ * Skins: the interface drawn on top of the full-screen visual, made from scratch in HTML/CSS.
  * Each skin has a .screen (where the visual goes), [data-bind] fields and [data-act] buttons.
  */
 (function (AV) {
@@ -30,13 +30,25 @@
   const playBtn = (cls) =>
     `<button class="fx ${cls}" data-act="play" title="Play/Pause" aria-label="Play or pause"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></button>`;
 
+  // pod button for the Xbox skin: a glowing green sphere with a ring around it
+  const pod = (act, icon, cls = '', label = '') =>
+    `<button class="fx pod ${cls}" data-act="${act}" title="${label}" aria-label="${label}"><span class="pod-core">${ICONS[icon]}</span></button>`;
+
+  const playPod = (cls = '') =>
+    `<button class="fx pod ${cls}" data-act="play" title="Play/Pause" aria-label="Play or pause"><span class="pod-core"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></span></button>`;
+
+  /*
+   * A skin is the look of the interface on top of the visual, which is always
+   * full screen: controls (.hud), menu, notices, clock, font and sounds.
+   * palette: forces the visuals' colors while the skin is on.
+   */
   const SKINS = [
     {
-      id: 'full',
-      name: 'Full Screen',
-      desc: 'Just the visual. The controls show up when you press a key.',
+      id: 'aero',
+      name: 'Aero',
+      desc: 'Glass and gloss, Frutiger Aero with an XP feel. The controls show up when you press a key.',
       html: `
-<div class="skin skin-full">
+<div class="skin skin-aero">
   <div class="screen"></div>
   <div class="hud fade-ui">
     <div class="hud-bar">
@@ -59,51 +71,36 @@
 </div>`,
     },
     {
-      id: 'luna',
-      name: 'Luna',
-      desc: 'XP-era blue window over a green hill and blue sky.',
+      id: 'xbox',
+      name: 'Xbox',
+      desc: 'Neon green, translucent and 3D, like the first Xbox dashboard. The visuals turn green.',
+      palette: 'xbox',
+      sound: 'xbox',
       html: `
-<div class="skin skin-luna">
-  <div class="desk-hill"><i class="glare"></i></div>
-  <div class="luna-win">
-    <div class="luna-title">
-      ${LOGO}<span class="luna-ttext">AeroVis</span>
-      <span class="luna-tbtns"><i class="tb min"></i><i class="tb max"></i><i class="tb close"></i></span>
-    </div>
-    <div class="luna-menu"><span>File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span></div>
-    <div class="luna-body">
-      <nav class="luna-task">
-        <button class="fx task on" data-act="noop">Now Playing</button>
-        <button class="fx task" data-act="tab:visuals">Visuali&shy;zations</button>
-        <button class="fx task" data-act="tab:skins">Skins</button>
-        <button class="fx task" data-act="tab:options">Options</button>
-        <button class="fx task" data-act="tab:about">About</button>
-      </nav>
-      <div class="luna-center">
-        <div class="luna-toolbar">
-          ${btn('vis-prev', 'left', 'pill-btn', 'Previous visual')}
-          <span class="luna-visname" data-bind="vis"></span>
-          ${btn('vis-next', 'right', 'pill-btn', 'Next visual')}
-          ${btn('shuffle', 'shuffle', 'pill-btn', 'Alchemy: switch by itself')}
-        </div>
-        <div class="screen luna-screen"></div>
-        <div class="lcd"><span class="lcd-status" data-bind="status"></span><span class="lcd-marquee" data-bind="marquee"></span><span class="lcd-time" data-bind="time"></span></div>
+<div class="skin skin-xbox">
+  <div class="screen"></div>
+  <div class="hud xhud fade-ui">
+    <div class="x-np">
+      <span class="x-lens" data-bind="art"></span>
+      <div class="x-card">
+        <span class="x-label">Now playing</span>
+        <div class="x-title" data-bind="title"></div>
+        <div class="x-artist" data-bind="artist"></div>
+        <div class="x-timeline"><div class="seek x-seek"><i data-bind="seek"></i></div><span class="x-time" data-bind="time"></span></div>
       </div>
-      <aside class="luna-list">
-        <div class="luna-list-head">${ICONS.grid}<span>Visualizations</span></div>
-        <div class="vis-list" data-list="presets"></div>
-      </aside>
     </div>
-    <div class="luna-transport">
-      ${playBtn('orb big')}
-      ${btn('stop', 'stop', 'round sm', 'Stop')}
-      <div class="luna-skip">
-        ${btn('prev', 'prev', 'round sm', 'Previous track')}
-        ${btn('next', 'next', 'round sm', 'Next track')}
+    <div class="x-dock">
+      <div class="x-pods">
+        ${pod('prev', 'prev', 'sm', 'Previous track')}
+        ${playPod('big')}
+        ${pod('next', 'next', 'sm', 'Next track')}
       </div>
-      <div class="seek luna-seek"><i data-bind="seek"></i></div>
-      <span class="vol">${ICONS.vol}<span class="vol-track"><i></i></span></span>
-      ${btn('menu', 'menu', 'round sm', 'Menu')}
+      <div class="x-vis">
+        ${pod('vis-prev', 'left', 'xs', 'Previous visual')}
+        <span class="x-visname" data-bind="vis"></span>
+        ${pod('vis-next', 'right', 'xs', 'Next visual')}
+      </div>
+      ${pod('menu', 'menu', 'sm', 'Menu')}
     </div>
   </div>
 </div>`,

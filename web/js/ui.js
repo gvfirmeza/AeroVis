@@ -72,7 +72,14 @@
       this.screenEl.appendChild(this.app.canvas);
       this.screenEl.appendChild(this.overlay);
       document.body.dataset.skin = skin.id;
-      if (AV.Wallpaper) AV.Wallpaper.apply($('.desk-hill', this.skinEl));
+      // menu thumbnails are drawn in the skin's colors
+      const thumbPal = skin.palette || '';
+      if (thumbPal !== this.thumbPal) {
+        this.thumbPal = thumbPal;
+        this.thumbs = {};
+        this.thumbsStarted = false;
+        if (this.thumbJob) this.thumbJob.cancel();
+      }
       this._fillVisLists();
       this.refreshNow(AV.NowPlaying.state, false);
       if (this.app.director.cur) this.refreshVis(this.app.director.cur.preset, false);
@@ -213,8 +220,10 @@
           <span class="aero-hint">Arrows move · OK selects · Back closes</span>
           <button class="fx aero-close" data-act="close-menu" aria-label="Close"><span>✕</span></button>
         </div>
-        <div class="aero-tabs">${TABS.map((t) => `<button class="fx aero-tab" data-tab="${t.id}">${t.name}</button>`).join('')}</div>
-        <div class="aero-body"><div class="aero-panel"></div></div>`;
+        <div class="x-orb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="aero-tabs">${TABS.map((t) => `<button class="fx aero-tab" data-tab="${t.id}"><i class="tab-pod"></i><span class="tab-bar">${t.name}</span></button>`).join('')}</div>
+        <div class="aero-body"><div class="aero-panel"></div></div>
+        <div class="aero-foot"><span class="btn-a">A</span>Select<span class="btn-b">B</span>Back</div>`;
       document.body.appendChild(m);
       this.menu = m;
       this.panel = $('.aero-panel', m);
@@ -291,7 +300,13 @@
     },
 
     _panelOptions() {
-      return `<div class="opt-list">${this._spotifyRows()}${AV.OPTIONS.map((o) => this._optRow(o)).join('')}</div>`;
+      const forced = this.skin && this.skin.palette;
+      const rows = AV.OPTIONS.map((o) => {
+        if (o.key !== 'palette' || !forced) return this._optRow(o);
+        const p = AV.PALETTES.find((x) => x.id === forced);
+        return `<div class="opt-row locked"><span class="opt-label">${esc(o.label)}</span><span class="opt-val"><b>${esc(p ? p.name : forced)} (skin)</b></span></div>`;
+      });
+      return `<div class="opt-list">${this._spotifyRows()}${rows.join('')}</div>`;
     },
 
     // Spotify account (computer only; on the TV the Android app reads the media session)
@@ -330,11 +345,13 @@
     _startThumbs() {
       if (this.thumbsStarted) return;
       this.thumbsStarted = true;
-      AV.Thumbs.generate((id, url) => {
+      const pal = this.thumbPal;
+      this.thumbJob = AV.Thumbs.generate((id, url) => {
+        if (pal !== this.thumbPal) return;
         this.thumbs[id] = url;
         const slot = $(`[data-thumb="${id}"]`, this.menu);
         if (slot) slot.innerHTML = `<img src="${url}" alt="">`;
-      });
+      }, pal);
     },
 
     // ---------- skin controls ----------
@@ -496,15 +513,18 @@
 
   /* Visual thumbnails, rendered on a hidden canvas. */
   const Thumbs = {
-    generate(cb) {
+    // palId: draws every thumbnail with that palette (skins that force a color)
+    generate(cb, palId) {
       let eng;
+      const job = { cancelled: false, cancel() { this.cancelled = true; } };
       const c = document.createElement('canvas');
       c.width = 256; c.height = 144;
-      try { eng = new AV.Engine(c, { preserve: true }); } catch (e) { return; }
+      try { eng = new AV.Engine(c, { preserve: true }); } catch (e) { return job; }
       eng.setResolution(256, 144);
+      const fixed = palId && AV.PALETTES.find((x) => x.id === palId);
       const list = AV.PRESETS.slice();
       const next = () => {
-        const p = list.shift();
+        const p = job.cancelled ? null : list.shift();
         if (!p) { const lose = eng.gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); return; }
         eng.clear();
         const sig = new AV.Signal();
@@ -516,14 +536,15 @@
           t += dt;
           sig.update(dt, 1);
           sig.dt = dt;
-          const pm = dir.palette(t);
-          eng.setPaletteData(dir.palB);
+          let pm;
+          if (fixed) { eng.setPalette(fixed.id, fixed.stops); pm = 0.9; } else { pm = dir.palette(t); eng.setPaletteData(dir.palB); }
           eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3, palMix: pm });
         }
         cb(p.id, c.toDataURL('image/jpeg', 0.85));
         setTimeout(next, 16);
       };
       setTimeout(next, 50);
+      return job;
     },
   };
 
