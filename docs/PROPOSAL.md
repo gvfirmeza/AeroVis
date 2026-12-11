@@ -169,7 +169,7 @@ WMP-style tabs: **Now Playing · Visualizations · Skins · Options**
 | **4. Spotify** | `NotificationListenerService` reading the media session (title, artist, art) and sending play/pause/next | ✅ tested on the TV |
 | **5. Screensaver** | `DreamService` to become the Google TV screensaver (enabled over ADB) | 🔄 in the same APK, experimental |
 | **6. Skins as interface themes** | The visual is always full screen; skins restyle the interface. Luna removed, Aero is the default, new Xbox skin (neon green, translucent, 3D, green visuals) | ✅ done |
-| **7. Car Stereo skin** | Blue dot-matrix display with dithered dots, CSS faceplate (chrome knob, 4-way pad, preset keys), six original Head Unit scenes | ✅ done |
+| **7. Car Stereo skin** | Blue dot-matrix display with dithered dots and bloom, the 83 car stereo animations from Carozerra loaded at runtime, track/clock/meters drawn on the display, Y2K brushed-metal controls and menu | ✅ done |
 
 ## 8. Risks and open questions
 

@@ -222,7 +222,12 @@
     { id: 'ambience', name: 'Ambience' },
     { id: 'waves', name: 'Waves' },
     { id: 'aura', name: 'Aura' },
-    { id: 'deck', name: 'Head Unit' },
+    // car stereo clips, shown only on the Car Stereo skin (same groups as Carozerra's gallery)
+    { id: 'oel-movies', name: 'Movies', only: 'deck' },
+    { id: 'oel-bg', name: 'Backgrounds', only: 'deck' },
+    { id: 'oel-stills', name: 'Stills', only: 'deck' },
+    { id: 'oel-meters', name: 'Level Meters', only: 'deck' },
+    { id: 'oel-color', name: 'Color', only: 'deck' },
   ];
 
   /* Palettes: stops [position, hue, saturation, value]. Like the old players, it's
@@ -260,9 +265,23 @@
     oel: { stops: [[0, 0.52, 1, 0], [0.45, 0.52, 0.96, 0.62], [0.8, 0.51, 0.45, 0.95], [1, 0.5, 0, 1]], cyc: 0, wob: 0.015 },
   };
 
-  // Head Unit: pictures drawn by scenes.js; the warp only leaves a short glow behind them
-  const sceneWarp = { decay: 0.72, fade: 0.01 };
-  const scene = (id, name) => ({ id: 'deck-' + id, name, pack: 'deck', pal: PAL.oel, scene: id, warp: sceneWarp, layers: [] });
+  // car stereo clips (clips.js): downloaded when first shown; the warp only leaves a short glow
+  const clipWarp = { decay: 0.72, fade: 0.01 };
+  const clipName = (f) => {
+    const named = { diverdolphins: 'Diver Dolphins', dragonrider: 'Dragon Rider', wrc: 'Rally', nightcruising: 'Night Cruising', greatbarrierreef: 'Great Barrier Reef', redplanet: 'Red Planet', firedragon: 'Fire Dragon', racingcart: 'Racing Kart', motogp: 'MotoGP' };
+    let m;
+    if ((m = f.match(/^movie(\d+)/))) return 'Movie ' + m[1];
+    const col = f.startsWith('color_') ? 'Color ' : '';
+    if ((m = f.match(/bgv(\d+)/))) return col + 'Background ' + +m[1];
+    if ((m = f.match(/bgp_?(?:f_|e)?(\d+)/))) return col + 'Still ' + (f.startsWith('alt_') ? 'E' : '') + +m[1];
+    if ((m = f.match(/meter_level(\d+)/))) return 'Level ' + +m[1];
+    if ((m = f.match(/meter_li(\d+)/))) return 'Bars ' + +m[1];
+    const w = f.replace(/^(alt|color)_(\d+_)?/, '');
+    return named[w] || w.charAt(0).toUpperCase() + w.slice(1);
+  };
+  const clips = (pack, files, o = {}) => files.split(' ').map((f) => Object.assign({
+    id: 'oel-' + f.replace(/_/g, '-'), name: clipName(f), pack, pal: PAL.oel, scene: 'clip', clip: f + '.lkd', fps: 16, warp: clipWarp, layers: [],
+  }, o));
 
   const PRESETS = [
     // ---------- Battery ----------
@@ -419,13 +438,14 @@
       ],
     },
 
-    // ---------- Head Unit ----------
-    scene('dolphins', 'Dolphin Bay'),
-    scene('drive', 'Night Drive'),
-    scene('falls', 'Waterfall'),
-    scene('spectrum', 'Spectrum'),
-    scene('lighthouse', 'Lighthouse'),
-    scene('planet', 'Ringed Planet'),
+    // ---------- car stereo clips ----------
+    ...clips('oel-movies', 'movie1 movie2 movie3 movie4 movie5 movie6 movie7 movie8_f movie9_f movie10_f alt_airship alt_diverdolphins alt_dragonrider alt_metropolis alt_waterboard alt_wildlife alt_wrc'),
+    ...clips('oel-bg', 'alt_bgv1 alt_bgv2 alt_bgv3 alt_bgv4'),
+    ...clips('oel-bg', 'color_bgv01 color_bgv02 color_bgv03 color_bgv04 color_bgv05 color_bgv06 color_bgv07', { color: true }),
+    ...clips('oel-stills', 'still_bgp01 still_bgp02 still_bgp03 still_bgp04 still_bgp05 still_bgp06 still_bgp07 still_bgp08 still_bgp09 still_bgp_f_10 still_bgp_f_11 still_bgp_f_12 still_bgp_f_13 still_bgp_f_14 still_bgp_f_15 still_bgp_f_16 still_bgp_f_17 still_bgp_f_18 alt_still_bgp_e1 alt_still_bgp_e2 alt_still_bgp_e3 alt_still_bgp_e4 alt_still_bgp_e5', { still: true }),
+    ...clips('oel-meters', 'meter_level01 meter_level02 meter_level03 meter_level04 meter_level05 meter_level06_f meter_level07_f alt_meter_li01 alt_meter_li02 alt_meter_li03 alt_meter_li04 alt_meter_li05 alt_meter_li06 alt_meter_li07 alt_meter_li08', { meter: true }),
+    ...clips('oel-color', 'color_01_nightcruising color_02_greatbarrierreef color_03_redplanet color_04_island color_05_firedragon color_06_racingcart color_07_motogp', { color: true }),
+    ...clips('oel-color', 'color_still_bgp01 color_still_bgp02 color_still_bgp03 color_still_bgp04 color_still_bgp05 color_still_bgp06 color_still_bgp07 color_still_bgp08 color_still_bgp09 color_still_bgp10', { color: true, still: true }),
   ];
 
   const PALETTES = [

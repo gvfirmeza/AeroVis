@@ -72,6 +72,11 @@
       this.screenEl.appendChild(this.app.canvas);
       this.screenEl.appendChild(this.overlay);
       document.body.dataset.skin = skin.id;
+      // packs marked "only" belong to one skin: that skin shows only them, the others never
+      const own = AV.PACKS.filter((k) => k.only === skin.id).map((k) => k.id);
+      const only = AV.PACKS.filter((k) => k.only).map((k) => k.id);
+      this.app.director.filter = own.length ? (p) => own.includes(p.pack) : (p) => !only.includes(p.pack);
+      this.packOk = own.length ? (k) => own.includes(k.id) : (k) => !k.only;
       // menu thumbnails are drawn in the skin's colors
       const thumbPal = skin.palette || '';
       if (thumbPal !== this.thumbPal) {
@@ -149,6 +154,8 @@
 
     refreshVis(p, toast = true) {
       const name = p.name;
+      // OEL clips draw their own read-out (track, clock) on the Car Stereo display
+      document.body.classList.toggle('oel-clip', !!p.clip && !p.meter);
       for (const el of $$('[data-bind="vis"]')) el.textContent = name;
       for (const el of $$('[data-act^="set-preset:"]')) {
         el.classList.toggle('on', el.dataset.act === 'set-preset:' + p.id);
@@ -252,6 +259,8 @@
     setTab(id, focusFirst) {
       this.tab = id;
       for (const t of $$('.aero-tab', this.menu)) t.classList.toggle('on', t.dataset.tab === id);
+      const tabInfo = TABS.find((t) => t.id === id);
+      $('.aero-body', this.menu).dataset.label = 'MENU \u25b8 ' + (tabInfo ? tabInfo.name : id).toUpperCase();
       const P = this.panel;
       if (id === 'visuals') P.innerHTML = this._panelVisuals();
       else if (id === 'skins') P.innerHTML = this._panelSkins();
@@ -277,7 +286,7 @@
     _panelVisuals() {
       const autoOpt = AV.OPTIONS.find((o) => o.key === 'auto');
       let h = `<div class="quick-row">${this._optRow(autoOpt)}</div>`;
-      for (const pack of AV.PACKS) {
+      for (const pack of AV.PACKS.filter((k) => !this.packOk || this.packOk(k))) {
         const ps = AV.PRESETS.filter((p) => p.pack === pack.id);
         if (!ps.length) continue;
         h += `<h3 class="pack-h">${esc(pack.name)}</h3><div class="card-grid">`;
@@ -356,7 +365,7 @@
         this.thumbs[id] = url;
         const slot = $(`[data-thumb="${id}"]`, this.menu);
         if (slot) slot.innerHTML = `<img src="${url}" alt="">`;
-      }, pal);
+      }, pal, this.app.director.filter);
     },
 
     // ---------- skin controls ----------
@@ -519,7 +528,8 @@
   /* Visual thumbnails, rendered on a hidden canvas. */
   const Thumbs = {
     // palId: draws every thumbnail with that palette (skins that force a color)
-    generate(cb, palId) {
+    // filter: only the visuals of the current skin
+    generate(cb, palId, filter) {
       let eng;
       const job = { cancelled: false, cancel() { this.cancelled = true; } };
       const c = document.createElement('canvas');
@@ -527,24 +537,36 @@
       try { eng = new AV.Engine(c, { preserve: true }); } catch (e) { return job; }
       eng.setResolution(256, 144);
       const fixed = palId && AV.PALETTES.find((x) => x.id === palId);
-      const list = AV.PRESETS.slice();
+      const list = AV.PRESETS.filter((p) => !filter || filter(p));
+      const tried = new Set();
       const next = () => {
         const p = job.cancelled ? null : list.shift();
         if (!p) { const lose = eng.gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); return; }
+        // OEL clips are downloaded first
+        if (p.clip && AV.Clips && !(AV.Clips.get(p.clip) || {}).strip && !tried.has(p)) {
+          tried.add(p);
+          list.unshift(p);
+          AV.Clips.load(p.clip).then(() => setTimeout(next, 0));
+          return;
+        }
         eng.clear();
         const sig = new AV.Signal();
         const dir = new AV.Director();
         dir.set(p, true);
         const dt = 1 / 60;
         let t = 0;
-        for (let i = 0; i < 420; i++) {
+        const steps = p.clip ? 40 : 420;
+        if (AV.Scenes) AV.Scenes.thumb = true;
+        for (let i = 0; i < steps; i++) {
           t += dt;
           sig.update(dt, 1);
           sig.dt = dt;
           let pm;
-          if (fixed) { eng.setPalette(fixed.id, fixed.stops); pm = 0.9; } else { pm = dir.palette(t); eng.setPaletteData(dir.palB); }
+          if (p.color) { pm = 0; }
+          else if (fixed) { eng.setPalette(fixed.id, fixed.stops); pm = 0.9; } else { pm = dir.palette(t); eng.setPaletteData(dir.palB); }
           eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3, palMix: pm, scenes: dir.scenes(t, dt) });
         }
+        if (AV.Scenes) AV.Scenes.thumb = false;
         cb(p.id, c.toDataURL('image/jpeg', 0.85));
         setTimeout(next, 16);
       };

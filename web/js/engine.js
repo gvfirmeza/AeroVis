@@ -157,7 +157,7 @@ out vec4 o;
 uniform sampler2D uTex;
 uniform sampler2D uPal;
 uniform vec2 uRes;
-uniform float uPixel, uPalMix, uScan, uDither, uVig, uBright, uDot;
+uniform float uPixel, uPalMix, uScan, uDither, uVig, uBright, uDot, uRaw;
 const float bayer[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 void main() {
   vec2 uv = vUv;
@@ -171,12 +171,32 @@ void main() {
     float l = clamp(max(max(s.r, s.g), s.b) * 0.65 + dot(s, vec3(0.299, 0.587, 0.114)) * 0.45, 0.0, 1.0);
     ivec2 bp = ivec2(cell) & 3;
     float bv = (bayer[bp.y * 4 + bp.x] + 0.5) / 16.0;
-    l = clamp(floor(l * 3.0 + bv) / 3.0, 0.0, 1.0);
-    vec3 pc = texture(uPal, vec2(l, 0.5)).rgb;
+    vec3 pc;
+    if (uRaw > 0.5) {
+      // full-color clip: its own colors, a little brighter
+      pc = min(s * 1.12, 1.0);
+    } else {
+      l = clamp(floor(l * 3.0 + bv) / 3.0, 0.0, 1.0);
+      pc = texture(uPal, vec2(l, 0.5)).rgb;
+    }
     float d = length(f);
     float m = smoothstep(0.5, 0.32, d);
     float halo = smoothstep(0.75, 0.2, d) * 0.22;
-    c = pc * (m + halo) + vec3(0.012, 0.03, 0.036) * m * (1.0 - l);
+    // bloom: the light of the lit dots spreads over the glass around them
+    vec2 px = 1.0 / uRes;
+    float bl = 0.0;
+    vec3 bc = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.7853982 + 0.39;
+      vec2 o = vec2(cos(a), sin(a)) * px;
+      vec3 s1 = texture(uTex, uv + o * 1.7).rgb;
+      vec3 s2 = texture(uTex, uv + o * 3.6).rgb;
+      bl += max(max(s1.r, s1.g), s1.b) + 0.55 * max(max(s2.r, s2.g), s2.b);
+      bc += s1 + 0.55 * s2;
+    }
+    bl = clamp(bl / 12.4, 0.0, 1.0);
+    vec3 glow = uRaw > 0.5 ? bc / (12.4 * max(bl, 0.05)) : texture(uPal, vec2(bl * 0.8, 0.5)).rgb;
+    c = pc * (m + halo) + vec3(0.012, 0.03, 0.036) * m * (1.0 - l) + glow * bl * bl * 0.6;
     if (uVig > 0.0) {
       vec2 q = uv - 0.5;
       c *= 1.0 - uVig * pow(length(q) * 1.35, 2.6);
@@ -574,6 +594,7 @@ void main() {
       gl.uniform1f(pc.u.uVig, post.vignette || 0);
       gl.uniform1f(pc.u.uBright, post.bright || 1);
       gl.uniform1f(pc.u.uDot, post.dot ? 1 : 0);
+      gl.uniform1f(pc.u.uRaw, post.raw ? 1 : 0);
       gl.bindVertexArray(this.vaoFull);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);

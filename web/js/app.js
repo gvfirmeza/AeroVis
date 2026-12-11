@@ -26,13 +26,19 @@
       this.signal = new AV.Signal();
       this.director = new AV.Director();
       this.director.onChange = (p) => {
-        if (!p.hybrid) { S.values.preset = p.id; S.save(); }
+        if (!p.hybrid) {
+          S.values.preset = p.id;
+          // each skin remembers its own last visual
+          S.values.skinPreset = Object.assign({}, S.values.skinPreset, { [S.values.skin]: p.id });
+          S.save();
+        }
         AV.UI.refreshVis(p);
       };
 
       AV.UI.init(this);
       this.director.set(S.values.preset, true);
       AV.UI.applySkin(S.values.skin);
+      this._skinVisual();
       AV.UI.refreshNow(AV.NowPlaying.state, true);
       S.on((k) => this.onSetting(k));
 
@@ -77,6 +83,15 @@
       this.engine.setResolution(Math.round(rh * w / h), rh);
     },
 
+    // a skin with its own visuals starts on the first of them
+    _skinVisual() {
+      const d = this.director;
+      if (!d.filter || !d.cur || d.filter(d.cur.preset)) return;
+      const saved = (AV.Settings.values.skinPreset || {})[AV.Settings.values.skin];
+      const next = d.list.find((p) => p.id === saved && d.filter(p)) || d.list.find((p) => d.filter(p));
+      if (next) d.set(next);
+    },
+
     onSetting(k) {
       if (k === 'res') this.resize();
       AV.UI.onSetting(k);
@@ -89,6 +104,7 @@
       if (act.startsWith('set-skin:')) {
         S.set('skin', act.slice(9));
         AV.UI.applySkin(S.values.skin);
+        this._skinVisual();
         if (AV.UI.mode === 'menu') AV.UI.setTab('skins', true);
         return;
       }
@@ -148,7 +164,11 @@
       const forced = AV.UI.skin && AV.UI.skin.palette;
       const pal = AV.PALETTES.find((p) => p.id === (forced || V.palette)) || AV.PALETTES[0];
       let palMix;
-      if (pal.stops) {
+      const cur = this.director.cur && this.director.cur.preset;
+      const raw = !!(cur && cur.color);
+      if (raw) {
+        palMix = 0; // full-color clips keep their own colors
+      } else if (pal.stops) {
         this.engine.setPalette(pal.id, pal.stops);
         palMix = 0.9;
       } else {
@@ -170,6 +190,7 @@
           vignette: V.vignette ? 0.35 : 0,
           bright: dots ? 1.12 : 1,
           dot: dots,
+          raw,
           scenes: this.director.scenes(t, sdt),
         });
     },

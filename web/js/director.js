@@ -48,16 +48,24 @@
       if (this.onChange) this.onChange(p);
     }
 
+    // filter: limits next/previous and Alchemy to some visuals (set by the skin)
+    _ok(p) { return !this.filter || this.filter(p); }
+
     step(dir) {
       const n = this.list.length;
-      this.index = (this.index + dir + n) % n;
-      this.set(this.list[this.index]);
+      let i = this.index;
+      for (let k = 0; k < n; k++) {
+        i = (i + dir + n) % n;
+        if (this._ok(this.list[i])) break;
+      }
+      this.index = i;
+      this.set(this.list[i]);
     }
 
     alchemy() {
-      const pool = this.list.filter((p) => !this.cur || p.id !== this.cur.preset.id);
+      const pool = this.list.filter((p) => this._ok(p) && (!this.cur || p.id !== this.cur.preset.id));
       const a = pool[Math.floor(Math.random() * pool.length)];
-      if (Math.random() < 0.35 && !a.scene) {
+      if (Math.random() < 0.35 && !a.scene && !this.filter) {
         // blend: motion from one, shapes from another
         const others = this.list.filter((p) => p !== a && !p.scene);
         const b = others[Math.floor(Math.random() * others.length)];
