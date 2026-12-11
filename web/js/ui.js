@@ -301,7 +301,12 @@
 
     _panelOptions() {
       const forced = this.skin && this.skin.palette;
+      const dots = this.skin && this.skin.dots;
       const rows = AV.OPTIONS.map((o) => {
+        const lock = dots && { res: 'Dot matrix', pixel: 'Round dots', scan: 'Off', dither: 'Dithered' }[o.key];
+        if (lock) {
+          return `<div class="opt-row locked"><span class="opt-label">${esc(o.label)}</span><span class="opt-val"><b>${lock} (skin)</b></span></div>`;
+        }
         if (o.key !== 'palette' || !forced) return this._optRow(o);
         const p = AV.PALETTES.find((x) => x.id === forced);
         return `<div class="opt-row locked"><span class="opt-label">${esc(o.label)}</span><span class="opt-val"><b>${esc(p ? p.name : forced)} (skin)</b></span></div>`;
@@ -538,7 +543,7 @@
           sig.dt = dt;
           let pm;
           if (fixed) { eng.setPalette(fixed.id, fixed.stops); pm = 0.9; } else { pm = dir.palette(t); eng.setPaletteData(dir.palB); }
-          eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3, palMix: pm });
+          eng.render(t, dir.warp(t, sig, 1), (g, asp) => dir.draw(g, asp, sig, t, 1), { vignette: 0.3, palMix: pm, scenes: dir.scenes(t, dt) });
         }
         cb(p.id, c.toDataURL('image/jpeg', 0.85));
         setTimeout(next, 16);

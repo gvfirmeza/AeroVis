@@ -222,6 +222,7 @@
     { id: 'ambience', name: 'Ambience' },
     { id: 'waves', name: 'Waves' },
     { id: 'aura', name: 'Aura' },
+    { id: 'deck', name: 'Head Unit' },
   ];
 
   /* Palettes: stops [position, hue, saturation, value]. Like the old players, it's
@@ -256,7 +257,12 @@
     aurora: { stops: [[0, 0.66, 0.9, 0.05], [0.35, 0.45, 0.85, 0.45], [0.65, 0.38, 0.7, 0.85], [0.88, 0.8, 0.3, 1], [1, 0.8, 0, 1]], cyc: 0.003, wob: 0.06 },
     bubble: mono(0.86, { sat: 0.75, lo: 0.0 }),
     xmarks: mono(0.36, { sat: 0.8, lo: 0.12 }),
+    oel: { stops: [[0, 0.52, 1, 0], [0.45, 0.52, 0.96, 0.62], [0.8, 0.51, 0.45, 0.95], [1, 0.5, 0, 1]], cyc: 0, wob: 0.015 },
   };
+
+  // Head Unit: pictures drawn by scenes.js; the warp only leaves a short glow behind them
+  const sceneWarp = { decay: 0.72, fade: 0.01 };
+  const scene = (id, name) => ({ id: 'deck-' + id, name, pack: 'deck', pal: PAL.oel, scene: id, warp: sceneWarp, layers: [] });
 
   const PRESETS = [
     // ---------- Battery ----------
@@ -412,6 +418,14 @@
         { type: 'ring', r: 0.6, amp: 0.07, color: [1, 1, 1], width: 4, hard: 1.2, spin: 0.02, i: 0.9 },
       ],
     },
+
+    // ---------- Head Unit ----------
+    scene('dolphins', 'Dolphin Bay'),
+    scene('drive', 'Night Drive'),
+    scene('falls', 'Waterfall'),
+    scene('spectrum', 'Spectrum'),
+    scene('lighthouse', 'Lighthouse'),
+    scene('planet', 'Ringed Planet'),
   ];
 
   const PALETTES = [
@@ -423,6 +437,7 @@
     { id: 'silver', name: 'Silver', stops: [[0, [0, 0, 0.01]], [0.4, [0.22, 0.24, 0.28]], [0.75, [0.66, 0.7, 0.76]], [1, [1, 1, 1]]] },
     { id: 'zune', name: 'Zune Orange', stops: [[0, [0, 0, 0]], [0.35, [0.23, 0.08, 0]], [0.65, [1, 0.42, 0]], [0.85, [1, 0.82, 0.54]], [1, [1, 1, 1]]] },
     { id: 'matrix', name: 'Green Phosphor', stops: [[0, [0, 0, 0]], [0.35, [0, 0.14, 0]], [0.7, [0, 0.67, 0.2]], [1, [0.75, 1, 0.75]]] },
+    { id: 'oel', name: 'OEL Blue', stops: [[0, [0, 0, 0]], [0.36, [0.01, 0.2, 0.25]], [0.68, [0.03, 0.62, 0.69]], [1, [0.8, 1, 1]]] },
     { id: 'xbox', name: 'Xbox Green', stops: [[0, [0, 0.01, 0]], [0.3, [0.02, 0.13, 0.01]], [0.58, [0.2, 0.66, 0.04]], [0.8, [0.62, 1, 0.12]], [1, [0.93, 1, 0.62]]] },
   ];
 

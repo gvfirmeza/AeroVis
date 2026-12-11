@@ -1,6 +1,6 @@
 # AeroVis
 
-**A music visualizer in the style of early-2000s media players**, made to keep running on the TV while Spotify plays. Waves, smoke, tunnels and light rays slowly warp and shift color, like the Battery and Ambience visualizations from the Windows XP era. The visualization always fills the screen; skins change the interface on top of it, from Y2K / Frutiger Aero glass to the neon green of the first Xbox dashboard.
+**A music visualizer in the style of early-2000s media players**, made to keep running on the TV while Spotify plays. Waves, smoke, tunnels and light rays slowly warp and shift color, like the Battery and Ambience visualizations from the Windows XP era. The visualization always fills the screen; skins change the interface on top of it, from Y2K / Frutiger Aero glass to the neon green of the first Xbox dashboard, or a 2000s car stereo with a glowing blue dot-matrix display.
 
 It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV it shows the song playing on Spotify and lets you control playback with the remote.
 
@@ -10,20 +10,24 @@ It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV 
 
 ![Xbox skin](docs/img/xbox.jpg)
 
+![Car Stereo skin](docs/img/deck.jpg)
+
 ![Some of the visualizations](docs/img/visuals.jpg)
 
 ## Features
 
-- **17 visualizations** in four packs:
+- **23 visualizations** in five packs:
   - **Battery:** Supernova, Dandelion, Smoke or Water, Kaleidoscope, I See the Truth
   - **Ambience:** Hypnosis, Drain, Water, Blender, Niagara, Anon, X Marks the Spot
   - **Waves:** Ocean Mist, Scope
   - **Aura:** Colors in Motion, Aurora, Bubble
+  - **Head Unit:** Dolphin Bay, Night Drive, Waterfall, Spectrum, Lighthouse, Ringed Planet: little animated pictures in the spirit of the blue displays of old car stereos, drawn from scratch
 - **Alchemy mode:** switches visualizations by itself every so often, and sometimes blends two of them.
 - **Doesn't listen to the audio.** The visuals run on their own, slow and continuous, like a screensaver. No microphone or audio permission needed.
-- **2 skins**, which restyle the controls, menu, clock, notices, font and sounds:
+- **3 skins**, which restyle the controls, menu, clock, notices, font and sounds:
   - **Aero** (default): glass and gloss, Frutiger Aero with an XP feel.
   - **Xbox:** neon green, translucent and 3D, inspired by the first Xbox dashboard: a glowing orb, tilted panels, pod buttons and a green grid. The visualizations turn green while it's on.
+  - **Car Stereo:** a 2000s head unit: brushed-silver faceplate, chrome knob and 4-way pad with blue LED rings, rubber keys and a scrolling dot-matrix text display. While it's on, every visualization is shown as glowing cyan dots, dithered like an OEL screen, and the preset keys 1 to 6 jump to the Head Unit scenes.
 - **Now Playing:** track name, artist and album art from Spotify. On the TV it reads whatever music app is playing; on a PC, it reads your Spotify account once you connect it. With nothing playing, nothing is shown and the visuals just keep running.
 - **A menu you can drive with just the arrow keys**, built for a TV remote. Options include:
   - speed and intensity;
@@ -36,6 +40,8 @@ It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV 
 ![Aero menu](docs/img/menu.jpg)
 
 ![Xbox menu](docs/img/xbox-menu.jpg)
+
+![Head Unit scenes](docs/img/deck-scenes.jpg)
 
 ## Run it on a PC
 
@@ -155,19 +161,20 @@ To switch back, run the same `put` with the value you wrote down. Some Google TV
 The visuals use the classic technique of the old visualizers, done in WebGL2:
 1. **Warp:** every frame takes the previous one and applies zoom, rotation, swirl, ripples, smoke flow and blur, darkening it a little.
 2. **Light sources:** the image keeps receiving light from the edges, from a core with rays in the center, and from a fog. That's what keeps the screen always full.
-3. **Shapes:** wave lines, rings and glows are drawn on top.
-4. **Color:** the final image is colored by a single-hue palette that slowly rotates, and stretched to the screen from a low resolution (270 lines by default), with optional dithering and scanlines.
+3. **Shapes:** wave lines, rings and glows are drawn on top. The Head Unit scenes are drawn on a small 2D canvas instead and added at this step.
+4. **Color:** the final image is colored by a single-hue palette that slowly rotates, and stretched to the screen from a low resolution (270 lines by default), with optional dithering and scanlines. The Car Stereo skin turns each pixel of a 144-line image into a round dot in four dithered levels.
 
 There's no audio analysis: the "rhythm" comes from a smooth synthetic signal.
 
 ```
 web/              the app (plain HTML/CSS/JS, no build step); this is what goes inside the APK
   js/engine.js      WebGL2: warp, light sources, shapes and retro compositing
-  js/presets.js     layers, palettes and the 17 visualizations
+  js/presets.js     layers, palettes and the 23 visualizations
+  js/scenes.js      the Head Unit scenes (dolphins, night drive...), drawn on a 2D canvas
   js/director.js    transitions between visualizations and Alchemy mode
   js/signal.js      synthetic signal that drives the waves
   js/ui.js          menu, skins and arrow-key navigation
-  js/skins.js       the Aero and Xbox skins (their look lives in css/aero.css)
+  js/skins.js       the Aero, Xbox and Car Stereo skins (their look lives in css/aero.css)
   js/nowplaying.js  Now Playing (Spotify account on a PC, media session on the TV)
   js/spotify.js     Spotify sign-in and "currently playing" polling for the PC
 android/          TV app: WebView, media session reader, screensaver
@@ -186,3 +193,5 @@ docs/             project research and plan
 Fan project, not affiliated with Microsoft. Windows, Windows XP and Windows Media Player are trademarks of Microsoft. The visuals, interface and images in this repository were made from scratch, inspired by the look of the era. No files, code or images from the original products are included.
 
 Xbox is a trademark of Microsoft. The Xbox skin is an homage to the look of the original console's dashboard, drawn entirely in CSS; it uses no logos or artwork from it. Its font is [Orbitron](https://github.com/theleagueof/orbitron), under the SIL Open Font License (`web/fonts/OFL-Orbitron.txt`).
+
+The Car Stereo skin is inspired by the blue OEL displays of 2000s car stereos, and by [Carozerra](https://github.com/youxufkhan/carozerra), which brings their animations back. Its faceplate is drawn in CSS and its scenes are drawn in code from scratch: no brand, logo, photo or animation from any car stereo maker is included. Its display font is [DotGothic16](https://github.com/fontworks-fonts/DotGothic16), under the SIL Open Font License (`web/fonts/OFL-DotGothic16.txt`).

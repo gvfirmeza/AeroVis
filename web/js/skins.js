@@ -37,6 +37,14 @@
   const playPod = (cls = '') =>
     `<button class="fx pod ${cls}" data-act="play" title="Play/Pause" aria-label="Play or pause"><span class="pod-core"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></span></button>`;
 
+  // car-stereo keys: a small rubber pill with a printed label
+  const key = (act, label, title, cls = '') =>
+    `<button class="fx d-key ${cls}" data-act="${act}" title="${title}" aria-label="${title}"><span>${label}</span></button>`;
+
+  // the six preset keys pick the six Head Unit scenes, like radio stations
+  const presetKeys = () => (AV.PRESETS || []).filter((p) => p.scene).slice(0, 6).map((p, i) =>
+    `<button class="fx d-pre" data-act="set-preset:${p.id}" title="${p.name}" aria-label="Preset ${i + 1}: ${p.name}"><b>${i + 1}</b><i></i></button>`).join('');
+
   /*
    * A skin is the look of the interface on top of the visual, which is always
    * full screen: controls (.hud), menu, notices, clock, font and sounds.
@@ -101,6 +109,55 @@
         ${pod('vis-next', 'right', 'xs', 'Next visual')}
       </div>
       ${pod('menu', 'menu', 'sm', 'Menu')}
+    </div>
+  </div>
+</div>`,
+    },
+    {
+      id: 'deck',
+      name: 'Car Stereo',
+      desc: 'A 2000s car stereo with a blue dot-matrix display. Every visual turns into glowing dots; keys 1 to 6 play the Head Unit scenes.',
+      palette: 'oel',
+      sound: 'deck',
+      dots: 144,
+      html: `
+<div class="skin skin-deck">
+  <div class="screen"></div>
+  <div class="hud dhud fade-ui">
+    <div class="d-face">
+      <div class="d-left">
+        <button class="fx d-knob" data-act="play" title="Play/Pause" aria-label="Play or pause">
+          <span class="d-knob-cap"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></span>
+        </button>
+        <span class="d-print">PLAY · PAUSE</span>
+      </div>
+      <div class="d-mid">
+        <div class="d-brand"><b>AeroVis</b><span>AV-2K · MP3 / WMA · OEL DISPLAY</span></div>
+        <div class="d-oel">
+          <div class="d-line1"><span class="d-tag">TRK</span><span class="d-status" data-bind="status"></span><span class="d-vis" data-bind="vis"></span></div>
+          <div class="d-titlebox"><span class="d-marq" data-bind="title"></span></div>
+          <div class="d-line3"><span class="d-artist" data-bind="artist"></span><span class="d-time" data-bind="time"></span></div>
+          <div class="d-seek"><i data-bind="seek"></i></div>
+          <div class="d-meter" aria-hidden="true"><i></i><i></i></div>
+          <div class="d-idle">NO DISC</div>
+        </div>
+        <div class="d-keys">
+          ${key('shuffle', 'RDM', 'Alchemy (random visuals)')}
+          ${key('clean', 'DISP', 'Visual only')}
+          ${key('menu', 'MENU', 'Menu', 'wide')}
+          <span class="d-presets">${presetKeys()}</span>
+        </div>
+      </div>
+      <div class="d-right">
+        <div class="d-pad">
+          ${btn('vis-next', 'left', 'd-arrow up', 'Next visual')}
+          ${btn('prev', 'prev', 'd-arrow lf', 'Previous track')}
+          ${btn('menu', 'menu', 'd-arrow mid', 'Menu')}
+          ${btn('next', 'next', 'd-arrow rt', 'Next track')}
+          ${btn('vis-prev', 'right', 'd-arrow dn', 'Previous visual')}
+        </div>
+        <span class="d-print">TRACK ◂ ▸ · VISUAL ▴ ▾</span>
+      </div>
     </div>
   </div>
 </div>`,

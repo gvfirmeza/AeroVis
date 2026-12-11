@@ -57,9 +57,9 @@
     alchemy() {
       const pool = this.list.filter((p) => !this.cur || p.id !== this.cur.preset.id);
       const a = pool[Math.floor(Math.random() * pool.length)];
-      if (Math.random() < 0.35) {
+      if (Math.random() < 0.35 && !a.scene) {
         // blend: motion from one, shapes from another
-        const others = this.list.filter((p) => p !== a);
+        const others = this.list.filter((p) => p !== a && !p.scene);
         const b = others[Math.floor(Math.random() * others.length)];
         if (b) {
           this.set({
@@ -158,6 +158,20 @@
       }
       if (!this.prev) return B ? 1 : 0;
       return (A ? 1 - m : 0) + (B ? m : 0);
+    }
+
+    /* Head Unit scenes of this frame: [{canvas, w}] for the engine */
+    scenes(t, dt) {
+      const out = [];
+      const m = this.mix;
+      const add = (inst, w) => {
+        if (!inst || !inst.preset.scene || w <= 0.001 || !AV.Scenes) return;
+        const canvas = AV.Scenes.render(inst, t, dt);
+        if (canvas) out.push({ canvas, w });
+      };
+      if (this.prev && m < 1) add(this.prev, 1 - m);
+      add(this.cur, this.prev ? m : 1);
+      return out;
     }
 
     draw(g, asp, sig, t, intensity) {

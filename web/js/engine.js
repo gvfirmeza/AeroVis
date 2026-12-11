@@ -157,11 +157,33 @@ out vec4 o;
 uniform sampler2D uTex;
 uniform sampler2D uPal;
 uniform vec2 uRes;
-uniform float uPixel, uPalMix, uScan, uDither, uVig, uBright;
+uniform float uPixel, uPalMix, uScan, uDither, uVig, uBright, uDot;
 const float bayer[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 void main() {
   vec2 uv = vUv;
   vec3 c;
+  if (uDot > 0.5) {
+    // dot-matrix display: each internal pixel is one round dot, in a few dithered levels
+    vec2 p = uv * uRes;
+    vec2 cell = min(floor(p), uRes - 1.0);
+    vec2 f = fract(p) - 0.5;
+    vec3 s = texelFetch(uTex, ivec2(cell), 0).rgb;
+    float l = clamp(max(max(s.r, s.g), s.b) * 0.65 + dot(s, vec3(0.299, 0.587, 0.114)) * 0.45, 0.0, 1.0);
+    ivec2 bp = ivec2(cell) & 3;
+    float bv = (bayer[bp.y * 4 + bp.x] + 0.5) / 16.0;
+    l = clamp(floor(l * 3.0 + bv) / 3.0, 0.0, 1.0);
+    vec3 pc = texture(uPal, vec2(l, 0.5)).rgb;
+    float d = length(f);
+    float m = smoothstep(0.5, 0.32, d);
+    float halo = smoothstep(0.75, 0.2, d) * 0.22;
+    c = pc * (m + halo) + vec3(0.012, 0.03, 0.036) * m * (1.0 - l);
+    if (uVig > 0.0) {
+      vec2 q = uv - 0.5;
+      c *= 1.0 - uVig * pow(length(q) * 1.35, 2.6);
+    }
+    o = vec4(clamp(c * uBright, 0.0, 1.0), 1.0);
+    return;
+  }
   if (uPixel > 0.5) {
     ivec2 ip = ivec2(min(floor(uv * uRes), uRes - 1.0));
     c = texelFetch(uTex, ip, 0).rgb;
@@ -190,6 +212,17 @@ void main() {
     c *= 1.0 - uVig * pow(length(q) * 1.35, 2.6);
   }
   o = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
+
+  // a picture drawn on a 2D canvas (the Head Unit scenes), added on top like the shapes
+  const FS_SCENE = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 o;
+uniform sampler2D uImg;
+uniform float uW;
+void main() {
+  o = vec4(texture(uImg, vec2(vUv.x, 1.0 - vUv.y)).rgb * uW, 1.0);
 }`;
 
   function compile(gl, type, src) {
@@ -324,6 +357,13 @@ void main() {
       this.pWarp = program(gl, VS_FULL, FS_WARP);
       this.pDraw = program(gl, VS_DRAW, FS_DRAW);
       this.pComp = program(gl, VS_FULL, FS_COMP);
+      this.pScene = program(gl, VS_FULL, FS_SCENE);
+      this.sceneTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       this.vaoFull = gl.createVertexArray();
 
       this.vaoDraw = gl.createVertexArray();
@@ -496,6 +536,25 @@ void main() {
         gl.disable(gl.BLEND);
       }
 
+      // 2b) scenes: pictures from a 2D canvas, mixed in with MAX like the shapes
+      if (post.scenes && post.scenes.length) {
+        const ps = this.pScene;
+        gl.useProgram(ps.p);
+        gl.enable(gl.BLEND);
+        gl.blendEquation(gl.MAX);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+        gl.uniform1i(ps.u.uImg, 0);
+        gl.bindVertexArray(this.vaoFull);
+        for (const sc of post.scenes) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc.canvas);
+          gl.uniform1f(ps.u.uW, sc.w);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        gl.blendEquation(gl.FUNC_ADD);
+        gl.disable(gl.BLEND);
+      }
+
       // 3) composite to the screen
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -514,6 +573,7 @@ void main() {
       gl.uniform1f(pc.u.uDither, post.dither ? 1 : 0);
       gl.uniform1f(pc.u.uVig, post.vignette || 0);
       gl.uniform1f(pc.u.uBright, post.bright || 1);
+      gl.uniform1f(pc.u.uDot, post.dot ? 1 : 0);
       gl.bindVertexArray(this.vaoFull);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);

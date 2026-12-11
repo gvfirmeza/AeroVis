@@ -71,6 +71,19 @@
       },
       close() { sweep(520, 110, 0, 0.4, 0.06, 'triangle'); },
     },
+    // car stereo: short square-wave key beeps
+    deck: {
+      move() { tone(1900, 0, 0.035, 0.018, 'square'); },
+      select() { tone(2350, 0, 0.07, 0.025, 'square'); },
+      open() {
+        tone(1560, 0, 0.06, 0.022, 'square');
+        tone(2340, 0.08, 0.09, 0.022, 'square');
+      },
+      close() {
+        tone(2340, 0, 0.06, 0.022, 'square');
+        tone(1560, 0.08, 0.09, 0.022, 'square');
+      },
+    },
   };
 
   const play = (name) => {

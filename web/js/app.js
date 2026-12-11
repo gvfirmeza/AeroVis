@@ -72,7 +72,8 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
-      const rh = AV.Settings.values.res;
+      const sk = AV.UI.skin;
+      const rh = (sk && sk.dots) || AV.Settings.values.res;
       this.engine.setResolution(Math.round(rh * w / h), rh);
     },
 
@@ -156,6 +157,7 @@
       }
       const t = this.t;
       const sig = this.signal;
+      const dots = !!(AV.UI.skin && AV.UI.skin.dots);
       this.engine.render(
         t,
         this.director.warp(t, sig, sdt * 60),
@@ -166,7 +168,9 @@
           scan: V.scan ? 1 : 0,
           dither: V.dither,
           vignette: V.vignette ? 0.35 : 0,
-          bright: 1,
+          bright: dots ? 1.12 : 1,
+          dot: dots,
+          scenes: this.director.scenes(t, sdt),
         });
     },
   };
