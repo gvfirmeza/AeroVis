@@ -105,6 +105,20 @@
           break;
         }
         case 'clean': document.body.classList.toggle('clean'); break;
+        case 'spotify':
+          if (AV.Spotify.connected) { AV.Spotify.disconnect(); AV.UI.toast('Spotify disconnected.'); }
+          else AV.Spotify.connect();
+          if (AV.UI.mode === 'menu') AV.UI.setTab('options', false);
+          break;
+        case 'spotify-id': {
+          const id = window.prompt(
+            'Spotify Client ID\n\nCreate an app at developer.spotify.com/dashboard with this Redirect URI:\n'
+            + location.origin + location.pathname.replace(/index\.html$/, '')
+            + '\n\nLeave empty to use the built-in one.', AV.Spotify.customId ? AV.Spotify.clientId : '');
+          if (id !== null) AV.Spotify.setClientId(id);
+          if (AV.UI.mode === 'menu') AV.UI.setTab('options', false);
+          break;
+        }
         case 'fullscreen':
           try {
             const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();

@@ -91,10 +91,11 @@
     // ---------- on-screen data ----------
     refreshNow(s, changed) {
       const set = (k, v) => { for (const el of $$(`[data-bind="${k}"]`)) el.textContent = v; };
-      set('title', s.title || 'Nothing playing');
+      set('title', s.title || '');
       set('artist', s.artist || '');
       set('marquee', s.artist ? `${s.artist} — ${s.title}` : (s.title || ''));
-      set('status', s.playing ? 'Playing' : 'Paused');
+      set('status', !s.title ? '' : s.playing ? 'Playing' : 'Paused');
+      document.body.classList.toggle('no-track', !s.title);
       for (const el of $$('[data-bind="art"]')) {
         el.style.backgroundImage = s.art ? `url("${s.art}")` : '';
         el.classList.toggle('empty', !s.art);
@@ -105,9 +106,8 @@
     },
 
     _refreshTime(s) {
-      const pos = fmtTime(s.position);
-      const dur = s.duration ? fmtTime(s.duration) : '--:--';
-      for (const el of $$('[data-bind="time"]')) el.textContent = `${pos} / ${dur}`;
+      const txt = s.title ? `${fmtTime(s.position)} / ${s.duration ? fmtTime(s.duration) : '--:--'}` : '';
+      for (const el of $$('[data-bind="time"]')) el.textContent = txt;
       const pct = s.duration ? Math.min(100, s.position / s.duration * 100) : 0;
       for (const el of $$('[data-bind="seek"]')) el.style.width = pct + '%';
     },
@@ -128,6 +128,16 @@
         t.classList.add('show');
         this.trackToastTimer = setTimeout(() => t.classList.remove('show'), 7000);
       }
+    },
+
+    // short message in the same spot as the visualization name
+    toast(msg) {
+      const v = $('#vis-toast');
+      if (!v) return;
+      v.innerHTML = `<span>${esc(msg)}</span>`;
+      v.classList.add('show');
+      clearTimeout(this.visToastTimer);
+      this.visToastTimer = setTimeout(() => v.classList.remove('show'), 5000);
     },
 
     refreshVis(p, toast = true) {
@@ -281,13 +291,23 @@
     },
 
     _panelOptions() {
-      return `<div class="opt-list">${AV.OPTIONS.map((o) => this._optRow(o)).join('')}</div>`;
+      return `<div class="opt-list">${this._spotifyRows()}${AV.OPTIONS.map((o) => this._optRow(o)).join('')}</div>`;
+    },
+
+    // Spotify account (computer only; on the TV the Android app reads the media session)
+    _spotifyRows() {
+      const Sp = AV.Spotify;
+      if (window.AeroVisAndroid || !Sp) return '';
+      const val = Sp.connected ? 'Connected · OK to disconnect' : 'Connect';
+      const id = Sp.customId ? 'Your own' : (Sp.clientId ? 'Built-in' : 'Not set');
+      return `<button class="fx opt-row" data-act="spotify"><span class="opt-label">Spotify</span><span class="opt-val"><b>${esc(val)}</b></span></button>
+        <button class="fx opt-row" data-act="spotify-id"><span class="opt-label">Spotify Client ID</span><span class="opt-val"><b>${esc(id)}</b></span></button>`;
     },
 
     _panelAbout() {
-      const src = AV.NowPlaying.source === 'demo'
-        ? 'On a computer, "Now Playing" is a demo with made-up songs. On the TV it shows whatever is playing on Spotify.'
-        : 'Reading what is playing on the TV.';
+      const src = window.AeroVisAndroid
+        ? 'Reading what is playing on the TV.'
+        : 'Connect Spotify in Options to show what is playing on your account (desktop app, web player or phone).';
       return `<div class="about">
         <div class="about-head">${AV.LOGO}<div><div class="about-name">AeroVis <sup>Y2K</sup></div><div class="about-ver">Version 0.1</div></div></div>
         <p>Visualizations in the spirit of early-2000s music players, made to keep running on the TV while the music plays.</p>

@@ -21,7 +21,8 @@
     { key: 'boot', label: 'Splash screen', type: 'toggle', def: true },
   ];
 
-  const KEY = 'aerovis.settings.v2';
+  const KEY = 'aerovis.settings.v3';
+  const OLD_KEY = 'aerovis.settings.v2';
 
   const Settings = {
     values: {},
@@ -29,10 +30,17 @@
     load() {
       const v = {};
       for (const o of OPTIONS) v[o.key] = o.def;
-      v.skin = 'luna';
+      v.skin = 'full';
       v.preset = 'supernova';
       try {
-        Object.assign(v, JSON.parse(localStorage.getItem(KEY) || '{}'));
+        let saved = localStorage.getItem(KEY);
+        if (!saved && localStorage.getItem(OLD_KEY)) {
+          // v2 had Luna as the default skin: keep the other settings, start in Full Screen
+          const old = JSON.parse(localStorage.getItem(OLD_KEY));
+          delete old.skin;
+          saved = JSON.stringify(old);
+        }
+        Object.assign(v, JSON.parse(saved || '{}'));
       } catch (e) { /* no localStorage */ }
       this.values = v;
       return v;

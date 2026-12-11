@@ -22,7 +22,7 @@ It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV 
 - **2 skins:**
   - **Full Screen:** just the visualization; the controls show up when you press a key.
   - **Luna:** an XP-style blue window over a green hill.
-- **Now Playing:** track name, artist and album art. On a PC it uses made-up demo tracks; on the TV, the real data from Spotify or any other music app.
+- **Now Playing:** track name, artist and album art from Spotify. On the TV it reads whatever music app is playing; on a PC, it reads your Spotify account once you connect it. With nothing playing, nothing is shown and the visuals just keep running.
 - **Glass menu you can drive with just the arrow keys**, built for a TV remote. Options include:
   - speed and intensity;
   - color palette (automatic, or fixed: blue, aqua, pink, Zune orange, etc.);
@@ -51,6 +51,17 @@ Open **[gvfirmeza.github.io/AeroVis/web](https://gvfirmeza.github.io/AeroVis/web
 | `H` | Hide everything, visualization only |
 | `F` | Full screen |
 | `Esc` | Back / close |
+
+### Show what's playing on Spotify (PC)
+
+The page can't see other tabs or apps, so it asks Spotify directly what your account is playing, on any device: the desktop app, the web player or your phone. It needs a Spotify app of your own (free, takes a minute):
+
+1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), log in and click **Create app**.
+2. Any name and description. In **Redirect URIs** add `https://gvfirmeza.github.io/AeroVis/web/` (or the address you open AeroVis from). Tick **Web API** and save.
+3. Copy the app's **Client ID**.
+4. In AeroVis, open the menu → **Options** → **Spotify Client ID**, paste it, then choose **Spotify → Connect** and allow access.
+
+Play/pause/skip from AeroVis needs Spotify Premium; showing the track works on any account. If Spotify says the user isn't registered, add your Spotify e-mail under **User Management** in the app's dashboard.
 
 **Luna wallpaper:** the hill and sky are painted by the app itself. To use your own picture, save it as `web/img/wallpaper.jpg`.
 
@@ -158,7 +169,8 @@ web/              the app (plain HTML/CSS/JS, no build step); this is what goes 
   js/ui.js          menu, skins and arrow-key navigation
   js/skins.js       the Full Screen and Luna skins
   js/wallpaper.js   Luna wallpaper, painted on a canvas
-  js/nowplaying.js  Now Playing (demo on a PC, Spotify on the TV)
+  js/nowplaying.js  Now Playing (Spotify account on a PC, media session on the TV)
+  js/spotify.js     Spotify sign-in and "currently playing" polling for the PC
 android/          TV app: WebView, media session reader, screensaver
 tools/            page for testing visualizations on their own
 docs/             project research and plan
