@@ -4,7 +4,7 @@
 
 It runs in a desktop browser and as a **Google TV / Android TV** app. On the TV it shows the song playing on Spotify and lets you control playback with the remote.
 
-**▶ [Try it in your browser](https://gvfirmeza.github.io/AeroVis/web/)**
+**▶ [Try it in your browser](https://gvfirmeza.github.io/AeroVis/web/)** · **⬇ [Download the TV app (APK)](https://github.com/gvfirmeza/AeroVis/releases/latest/download/AeroVis.apk)**
 
 ![Aero skin](docs/img/aero.jpg)
 
@@ -75,7 +75,9 @@ Play/pause/skip from AeroVis needs Spotify Premium; showing the track works on a
 
 The TV app lives in `android/`: a Kotlin app with a WebView that loads the `web/` folder. You install it from a PC over ADB.
 
-### 1. Build the APK
+### 1. Get the APK
+
+**[⬇ Download AeroVis.apk](https://github.com/gvfirmeza/AeroVis/releases/latest/download/AeroVis.apk)** from the latest [release](https://github.com/gvfirmeza/AeroVis/releases), or build it yourself:
 
 You need JDK 17+ and the Android SDK (platform 35). In `android/`, create a `local.properties` file with `sdk.dir=PATH-TO-SDK` and run:
 
@@ -106,7 +108,7 @@ adb connect TV-IP
 The first time, accept the prompt that shows up on the TV. Then install:
 
 ```bash
-adb install -r app-debug.apk
+adb install -r AeroVis.apk
 ```
 
 ### 5. Show the Spotify track
