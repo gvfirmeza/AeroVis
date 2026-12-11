@@ -4,6 +4,8 @@
 
   const OPTIONS = [
     { key: 'auto', label: 'Auto switch', type: 'toggle', def: true },
+    // dot-matrix skins only: which car stereo animations Auto switch goes through
+    { key: 'autoClips', label: 'Auto switch plays', dots: true, choices: [['oel-movies', 'Movies only'], ['all', 'Everything'], ['oel-bg', 'Backgrounds only'], ['oel-stills', 'Stills only'], ['oel-meters', 'Level meters only'], ['oel-color', 'Color only']], def: 'oel-movies' },
     { key: 'shuffle', label: 'Visualization order', choices: [[true, 'Alchemy (random)'], [false, 'In sequence']], def: true },
     { key: 'interval', label: 'Switch every', choices: [[15, '15 seconds'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']], def: 30 },
     { key: 'speed', label: 'Speed', choices: [[0.5, 'Very slow'], [0.75, 'Slow'], [1, 'Normal'], [1.25, 'Fast'], [1.6, 'Turbo']], def: 1 },

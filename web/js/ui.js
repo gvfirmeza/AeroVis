@@ -196,7 +196,7 @@
     onSetting(key) {
       if (key === 'auto') this._refreshShuffle();
       if (key === 'trackInfo') this._refreshTrackToast(AV.NowPlaying.state, true);
-      if (this.mode === 'menu' && this.tab === 'options') {
+      if (this.mode === 'menu' && (this.tab === 'options' || this.tab === 'visuals')) {
         const row = $(`[data-opt="${key}"] .opt-val b`, this.menu);
         const opt = AV.OPTIONS.find((o) => o.key === key);
         if (row && opt) row.textContent = AV.Settings.labelOf(opt);
@@ -285,7 +285,8 @@
 
     _panelVisuals() {
       const autoOpt = AV.OPTIONS.find((o) => o.key === 'auto');
-      let h = `<div class="quick-row">${this._optRow(autoOpt)}</div>`;
+      const clipsOpt = this.skin && this.skin.dots && AV.OPTIONS.find((o) => o.key === 'autoClips');
+      let h = `<div class="quick-row">${this._optRow(autoOpt)}${clipsOpt ? this._optRow(clipsOpt) : ''}</div>`;
       for (const pack of AV.PACKS.filter((k) => !this.packOk || this.packOk(k))) {
         const ps = AV.PRESETS.filter((p) => p.pack === pack.id);
         if (!ps.length) continue;
@@ -312,7 +313,8 @@
       const forced = this.skin && this.skin.palette;
       const dots = this.skin && this.skin.dots;
       const rows = AV.OPTIONS.map((o) => {
-        const lock = dots && { res: 'Dot matrix', pixel: 'Round dots', scan: 'Off', dither: 'Dithered' }[o.key];
+        if (o.dots && !dots) return '';
+        const lock = dots && { speed: 'Normal', res: 'Dot matrix', pixel: 'Round dots', scan: 'Off', dither: 'Dithered' }[o.key];
         if (lock) {
           return `<div class="opt-row locked"><span class="opt-label">${esc(o.label)}</span><span class="opt-val"><b>${lock} (skin)</b></span></div>`;
         }

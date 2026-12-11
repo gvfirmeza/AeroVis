@@ -152,7 +152,10 @@
       const dt = Math.min(0.1, Math.max(0, (ts - this.last) / 1000));
       this.last = ts;
       const V = AV.Settings.values;
-      const sdt = dt * V.speed;
+      const dots = !!(AV.UI.skin && AV.UI.skin.dots);
+      // the car stereo animations have their own frame rate: the skin keeps the speed at Normal
+      const sdt = dt * (dots ? 1 : V.speed);
+      this.director.autoPack = dots && V.autoClips !== 'all' ? V.autoClips : null;
       this.t += sdt;
 
       this.signal.update(sdt, V.intensity);
@@ -177,7 +180,6 @@
       }
       const t = this.t;
       const sig = this.signal;
-      const dots = !!(AV.UI.skin && AV.UI.skin.dots);
       this.engine.render(
         t,
         this.director.warp(t, sig, sdt * 60),

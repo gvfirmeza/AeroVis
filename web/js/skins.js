@@ -121,7 +121,7 @@
   <div class="screen"></div>
   <div class="hud dhud fade-ui">
     <div class="m-bar">
-      <div class="m-group">
+      <div class="m-group" data-l="Track">
         ${metal('prev', 'prev', '', 'Previous track')}
         <button class="fx m-btn m-play" data-act="play" title="Play/Pause" aria-label="Play or pause"><span class="ico-play">${ICONS.play}</span><span class="ico-pause">${ICONS.pause}</span></button>
         ${metal('next', 'next', '', 'Next track')}
@@ -133,11 +133,11 @@
         <div class="m-seek"><i data-bind="seek"></i></div>
         <div class="m-idle">NO DISC</div>
       </div>
-      <div class="m-group">
+      <div class="m-group" data-l="Clip">
         ${metal('vis-prev', 'left', 'sm', 'Previous clip')}
         ${metal('vis-next', 'right', 'sm', 'Next clip')}
       </div>
-      <div class="m-group">
+      <div class="m-group" data-l="Mode">
         ${metal('shuffle', 'shuffle', 'sm', 'Random clips')}
         ${metal('menu', 'menu', 'sm', 'Menu')}
       </div>

@@ -49,7 +49,8 @@
     }
 
     // filter: limits next/previous and Alchemy to some visuals (set by the skin)
-    _ok(p) { return !this.filter || this.filter(p); }
+    // autoPack: while switching by itself, only visuals of that pack (set by the skin)
+    _ok(p) { return (!this.filter || this.filter(p)) && (!this._auto || !this.autoPack || p.pack === this.autoPack); }
 
     step(dir) {
       const n = this.list.length;
@@ -65,6 +66,7 @@
     alchemy() {
       const pool = this.list.filter((p) => this._ok(p) && (!this.cur || p.id !== this.cur.preset.id));
       const a = pool[Math.floor(Math.random() * pool.length)];
+      if (!a) return;
       if (Math.random() < 0.35 && !a.scene && !this.filter) {
         // blend: motion from one, shapes from another
         const others = this.list.filter((p) => p !== a && !p.scene);
@@ -91,8 +93,11 @@
       if (cfg.auto) {
         this.timer += dt;
         if (this.timer >= cfg.interval) {
+          this._auto = true;
           if (cfg.shuffle) this.alchemy();
           else this.step(1);
+          this._auto = false;
+          this.timer = 0;
         }
       }
     }
