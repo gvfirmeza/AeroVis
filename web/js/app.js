@@ -5,7 +5,15 @@
   const App = {
     init() {
       const S = AV.Settings;
+      const fresh = !localStorage.getItem('aerovis.settings.v3');
       S.load();
+      // Android Auto (the car's screen, drawn by the phone): no splash, and the
+      // first time it opens it starts on the Car Stereo skin with the track and clock on
+      if (/[?&]car=1/.test(location.search)) {
+        S.values.boot = false;
+        if (fresh) Object.assign(S.values, { skin: 'deck', clock: true, trackInfo: 'always' });
+        document.body.classList.add('car');
+      }
       // Android screensaver: no splash, saved settings left untouched
       if (/[?&]dream=1/.test(location.search)) {
         S.values.boot = false;
@@ -206,6 +214,12 @@
     back() {
       const consumed = AV.UI.onKey({ key: 'Escape' });
       return !!consumed;
+    },
+    // buttons and gestures on the car's screen (Android Auto)
+    action(act) { App.action(act); },
+    scroll(dx, dy) {
+      const panel = AV.UI.mode === 'menu' && document.querySelector('.aero-panel');
+      if (panel) panel.scrollBy(dx, dy);
     },
   };
 

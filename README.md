@@ -158,6 +158,20 @@ To switch back, run the same `put` with the value you wrote down. Some Google TV
   adb uninstall com.aerovis.tv
   ```
 
+## Android Auto (experimental)
+
+The same APK also shows the visualizer on a car's screen through Android Auto, starting on the Car Stereo skin. Android Auto only lets navigation apps draw freely on the car's screen, so AeroVis shows up there as one. It is not on the Play Store, so Android Auto only lists it with its developer option for unknown sources turned on:
+
+1. Install `AeroVis.apk` on the **phone** (open the file on the phone, or `adb install -r AeroVis.apk` with the phone plugged in).
+2. On the phone, open **Settings → Apps → Android Auto → Additional settings in the app** (or open the Android Auto app), scroll down and tap **Version** ten times to turn on developer mode.
+3. In Android Auto's **⋮ menu → Developer settings**, turn on **Unknown sources**.
+4. To show the track that is playing, give AeroVis notification access on the phone: **Settings → Notifications → Device & app notifications** (the name varies by phone) → **AeroVis**.
+5. Connect the phone to the car and open **AeroVis** from Android Auto's app list.
+
+On the car's screen, the buttons on the side switch to the previous or next animation, change the skin and open the menu; tapping the screen works like a click (it shows the control bar), and dragging scrolls the menu.
+
+This part has not been tested on a car yet.
+
 ## How it works
 
 The visuals use the classic technique of the old visualizers, done in WebGL2:
@@ -180,7 +194,7 @@ web/              the app (plain HTML/CSS/JS, no build step); this is what goes 
   js/skins.js       the Aero, Xbox and Car Stereo skins (their look lives in css/aero.css)
   js/nowplaying.js  Now Playing (Spotify account on a PC, media session on the TV)
   js/spotify.js     Spotify sign-in and "currently playing" polling for the PC
-android/          TV app: WebView, media session reader, screensaver
+android/          TV app: WebView, media session reader, screensaver, Android Auto screen
 tools/            page for testing visualizations on their own
 docs/             project research and plan
 ```
@@ -188,6 +202,7 @@ docs/             project research and plan
 ### Bridge between the page and the Android app
 
 - `window.AeroVis.setNowPlaying({title, artist, album, art, playing, position, duration})`: the app sends the track data.
+- `window.AeroVis.action(name)` and `window.AeroVis.scroll(dx, dy)`: the buttons and drags on the car's screen (Android Auto).
 - `window.AeroVis.back()`: the app calls it on the Back button; returns `false` if the page had nothing to close.
 - `window.AeroVisAndroid.control('play' | 'next' | 'prev' | 'stop')`: the page sends commands to the player.
 

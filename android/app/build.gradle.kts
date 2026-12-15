@@ -32,3 +32,8 @@ android {
         jvmTarget = "17"
     }
 }
+
+dependencies {
+    // Android Auto (the car's screen)
+    implementation("androidx.car.app:app:1.4.0")
+}

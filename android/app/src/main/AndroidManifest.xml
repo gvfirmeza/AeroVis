@@ -4,6 +4,10 @@
     <!-- album art that comes as a link -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android Auto: draw on the car's screen, as navigation apps do -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+
     <!-- TV app: no touchscreen, with a Google TV launcher entry -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -39,6 +43,22 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Android Auto: the visualizer on the car's screen (sideloaded, Unknown sources on) -->
+        <service
+            android:name=".CarVisService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="1" />
 
         <!-- screensaver -->
         <service
