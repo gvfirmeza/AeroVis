@@ -11,8 +11,8 @@ android {
         applicationId = "com.aerovis.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     // the web app (the web/ folder at the repo root) goes into assets as-is
